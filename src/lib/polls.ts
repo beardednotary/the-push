@@ -1,5 +1,5 @@
 // Poll of the night: one question a day, one vote per player, results after you vote.
-// Questions are taken in order from data/polls.json, one per day from POLL_LAUNCH, and a
+// Questions come in batches in data/polls.json, each with its start date, one per day; a
 // day's poll is frozen the first time it's served (like the cards), so reordering the file
 // never changes a poll people already voted on. Past polls and their results live at /polls.
 // Every poll also takes a write-in: those votes count as one "write-ins" bar in public, and
@@ -17,7 +17,7 @@ export interface Poll {
   options: string[];
 }
 
-const POLLS = list as { question: string; options: string[] }[];
+const BATCHES = list as { start: string; polls: { question: string; options: string[] }[] }[];
 const frozenKey = (day: string) => `card:poll:${day}`;
 const votesKey = (day: string) => `poll:${day}`; // option index -> votes; kept for the archive
 const votersKey = (day: string) => `poll:${day}:voters`;
@@ -35,11 +35,18 @@ export function cleanWriteIn(raw: unknown): string {
     .toLowerCase();
 }
 
-/** The planned poll for a day, or null before launch or once the list runs out. */
+/** The planned poll for a day: the latest batch that has started, or null between batches. */
 function planned(day: string): Poll | null {
-  const i = puzzleNumber(day) - puzzleNumber(POLL_LAUNCH);
-  const p = i >= 0 ? POLLS[i] : undefined;
+  const batch = BATCHES.filter((b) => b.start <= day).at(-1);
+  const p = batch?.polls[puzzleNumber(day) - puzzleNumber(batch.start)];
   return p ? { day, n: puzzleNumber(day), question: p.question, options: p.options } : null;
+}
+
+/** The last night with a poll planned, and how many nights from today that is, so /stats can warn before the list runs dry. */
+export function pollsLeft(today = todayKey()): { last: string; left: number } {
+  const b = BATCHES.at(-1)!;
+  const last = addDays(b.start, b.polls.length - 1);
+  return { last, left: Math.max(0, puzzleNumber(last) - puzzleNumber(today) + 1) };
 }
 
 /** A day's poll exactly as first served (tonight's is frozen on first read). */

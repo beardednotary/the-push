@@ -8,7 +8,7 @@ import { addDays, puzzleNumber, todayKey } from "@/lib/day";
 import { disputeGroups, settleDispute } from "@/lib/disputes";
 import { acceptFix, dismissFix, reviewFixes, syncRepoTags } from "@/lib/fixes";
 import { sheetHookOn } from "@/lib/sheet";
-import { pollFor, writeIns } from "@/lib/polls";
+import { pollFor, pollsLeft, writeIns } from "@/lib/polls";
 import { readStats } from "@/lib/stats";
 import { store } from "@/lib/store";
 
@@ -271,6 +271,9 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
             <Plate tone="gold">Poll write-ins</Plate>
             <Plate tone="dark">Last 7 nights</Plate>
           </div>
+          <p className={pollsLeft().left <= 7 ? undefined : "muted small"}>
+            <b>Poll questions left: {pollsLeft().left}</b> (the last runs {pollsLeft().last}). Add a new batch to data/polls.json before it reaches zero.
+          </p>
           <p className="muted small">What players typed under Something else, most votes first. Only you see these; a popular one makes a good option for a future poll.</p>
           {written.length === 0 ? (
             <p className="muted">None yet.</p>

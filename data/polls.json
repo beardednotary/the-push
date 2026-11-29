@@ -1,22 +1,505 @@
 [
-  { "question": "Best movie about pro wrestling?", "options": ["The Wrestler", "The Iron Claw", "Beyond the Mat", "Fighting with My Family", "No Holds Barred"] },
-  { "question": "Greatest WrestleMania match ever?", "options": ["Steamboat vs. Savage (III)", "Hart vs. Michaels (XII)", "Undertaker vs. Michaels (25)", "Austin vs. Rock (X-Seven)", "Rhodes vs. Reigns (XL)"] },
-  { "question": "Best finisher of all time?", "options": ["Stone Cold Stunner", "RKO", "Tombstone Piledriver", "Sweet Chin Music", "Pedigree"] },
-  { "question": "Greatest faction ever?", "options": ["nWo", "Four Horsemen", "Evolution", "The Bloodline", "The Shield"] },
-  { "question": "Best talker on the mic, ever?", "options": ["The Rock", "Ric Flair", "Dusty Rhodes", "CM Punk", "Roddy Piper"] },
-  { "question": "Best era to be a wrestling fan?", "options": ["Golden Era (80s)", "Monday Night Wars", "Ruthless Aggression", "PG Era", "Right now"] },
-  { "question": "Best gimmick match ever invented?", "options": ["Royal Rumble", "Hell in a Cell", "Money in the Bank", "Elimination Chamber", "WarGames"] },
-  { "question": "Best in-ring worker of all time?", "options": ["Bret Hart", "Shawn Michaels", "Kurt Angle", "Ric Flair", "Kenny Omega"] },
-  { "question": "Best heel turn ever?", "options": ["Hogan joins the nWo (1996)", "Rollins breaks up The Shield (2014)", "Austin sides with McMahon (2001)", "Michaels superkicks Jannetty (1992)", "Andre turns on Hogan (1987)"] },
-  { "question": "Best manager of all time?", "options": ["Bobby Heenan", "Paul Heyman", "Jimmy Hart", "Jim Cornette", "Miss Elizabeth"] },
-  { "question": "Best play-by-play voice?", "options": ["Jim Ross", "Gorilla Monsoon", "Joey Styles", "Mike Tenay", "Michael Cole"] },
-  { "question": "Best tag team ever?", "options": ["The Hart Foundation", "The Dudley Boyz", "The Hardy Boyz", "The Usos", "The Young Bucks"] },
-  { "question": "Biggest show of the year?", "options": ["WrestleMania", "Royal Rumble", "SummerSlam", "Wrestle Kingdom", "AEW All In"] },
-  { "question": "Best wrestling video game?", "options": ["WWF No Mercy", "SmackDown! Here Comes the Pain", "SmackDown vs. Raw 2007", "Fire Pro Wrestling", "WWE 2K24"] },
-  { "question": "Best women's wrestler of all time?", "options": ["Trish Stratus", "Lita", "Charlotte Flair", "Becky Lynch", "Asuka"] },
-  { "question": "Best promotion to watch outside WWE?", "options": ["AEW", "New Japan", "TNA", "Stardom", "CMLL"] },
-  { "question": "Best entrance music?", "options": ["Stone Cold Steve Austin", "The Undertaker", "Randy Orton", "John Cena", "CM Punk"] },
-  { "question": "Greatest Royal Rumble winner?", "options": ["Stone Cold Steve Austin", "Shawn Michaels", "John Cena", "Rey Mysterio", "Cody Rhodes"] },
-  { "question": "WrestleMania: one night or two?", "options": ["One night", "Two nights"] },
-  { "question": "Best stipulation for a blood feud?", "options": ["Hell in a Cell", "Last Man Standing", "I Quit", "Steel Cage", "Street Fight"] }
+ {
+  "start": "2026-10-23",
+  "polls": [
+   {
+    "question": "Best movie about pro wrestling?",
+    "options": [
+     "The Wrestler",
+     "The Iron Claw",
+     "Beyond the Mat",
+     "Fighting with My Family",
+     "No Holds Barred"
+    ]
+   },
+   {
+    "question": "Greatest WrestleMania match ever?",
+    "options": [
+     "Steamboat vs. Savage (III)",
+     "Hart vs. Michaels (XII)",
+     "Undertaker vs. Michaels (25)",
+     "Austin vs. Rock (X-Seven)",
+     "Rhodes vs. Reigns (XL)"
+    ]
+   },
+   {
+    "question": "Best finisher of all time?",
+    "options": [
+     "Stone Cold Stunner",
+     "RKO",
+     "Tombstone Piledriver",
+     "Sweet Chin Music",
+     "Pedigree"
+    ]
+   },
+   {
+    "question": "Greatest faction ever?",
+    "options": [
+     "nWo",
+     "Four Horsemen",
+     "Evolution",
+     "The Bloodline",
+     "The Shield"
+    ]
+   },
+   {
+    "question": "Best talker on the mic, ever?",
+    "options": [
+     "The Rock",
+     "Ric Flair",
+     "Dusty Rhodes",
+     "CM Punk",
+     "Roddy Piper"
+    ]
+   },
+   {
+    "question": "Best era to be a wrestling fan?",
+    "options": [
+     "Golden Era (80s)",
+     "Monday Night Wars",
+     "Ruthless Aggression",
+     "PG Era",
+     "Right now"
+    ]
+   },
+   {
+    "question": "Best gimmick match ever invented?",
+    "options": [
+     "Royal Rumble",
+     "Hell in a Cell",
+     "Money in the Bank",
+     "Elimination Chamber",
+     "WarGames"
+    ]
+   },
+   {
+    "question": "Best in-ring worker of all time?",
+    "options": [
+     "Bret Hart",
+     "Shawn Michaels",
+     "Kurt Angle",
+     "Ric Flair",
+     "Kenny Omega"
+    ]
+   },
+   {
+    "question": "Best heel turn ever?",
+    "options": [
+     "Hogan joins the nWo (1996)",
+     "Rollins breaks up The Shield (2014)",
+     "Austin sides with McMahon (2001)",
+     "Michaels superkicks Jannetty (1992)",
+     "Andre turns on Hogan (1987)"
+    ]
+   },
+   {
+    "question": "Best manager of all time?",
+    "options": [
+     "Bobby Heenan",
+     "Paul Heyman",
+     "Jimmy Hart",
+     "Jim Cornette",
+     "Miss Elizabeth"
+    ]
+   },
+   {
+    "question": "Best play-by-play voice?",
+    "options": [
+     "Jim Ross",
+     "Gorilla Monsoon",
+     "Joey Styles",
+     "Mike Tenay",
+     "Michael Cole"
+    ]
+   },
+   {
+    "question": "Best tag team ever?",
+    "options": [
+     "The Hart Foundation",
+     "The Dudley Boyz",
+     "The Hardy Boyz",
+     "The Usos",
+     "The Young Bucks"
+    ]
+   },
+   {
+    "question": "Biggest show of the year?",
+    "options": [
+     "WrestleMania",
+     "Royal Rumble",
+     "SummerSlam",
+     "Wrestle Kingdom",
+     "AEW All In"
+    ]
+   },
+   {
+    "question": "Best wrestling video game?",
+    "options": [
+     "WWF No Mercy",
+     "SmackDown! Here Comes the Pain",
+     "SmackDown vs. Raw 2007",
+     "Fire Pro Wrestling",
+     "WWE 2K24"
+    ]
+   },
+   {
+    "question": "Best women's wrestler of all time?",
+    "options": [
+     "Trish Stratus",
+     "Lita",
+     "Charlotte Flair",
+     "Becky Lynch",
+     "Asuka"
+    ]
+   },
+   {
+    "question": "Best promotion to watch outside WWE?",
+    "options": [
+     "AEW",
+     "New Japan",
+     "TNA",
+     "Stardom",
+     "CMLL"
+    ]
+   },
+   {
+    "question": "Best entrance music?",
+    "options": [
+     "Stone Cold Steve Austin",
+     "The Undertaker",
+     "Randy Orton",
+     "John Cena",
+     "CM Punk"
+    ]
+   },
+   {
+    "question": "Greatest Royal Rumble winner?",
+    "options": [
+     "Stone Cold Steve Austin",
+     "Shawn Michaels",
+     "John Cena",
+     "Rey Mysterio",
+     "Cody Rhodes"
+    ]
+   },
+   {
+    "question": "WrestleMania: one night or two?",
+    "options": [
+     "One night",
+     "Two nights"
+    ]
+   },
+   {
+    "question": "Best stipulation for a blood feud?",
+    "options": [
+     "Hell in a Cell",
+     "Last Man Standing",
+     "I Quit",
+     "Steel Cage",
+     "Street Fight"
+    ]
+   }
+  ]
+ },
+ {
+  "start": "2026-11-29",
+  "polls": [
+   {
+    "question": "Who's the greatest of all time?",
+    "options": [
+     "Ric Flair",
+     "The Undertaker",
+     "Shawn Michaels",
+     "John Cena",
+     "The Rock"
+    ]
+   },
+   {
+    "question": "Best weekly show ever?",
+    "options": [
+     "Raw Is War",
+     "Monday Nitro",
+     "SmackDown (2002 era)",
+     "ECW Hardcore TV",
+     "AEW Dynamite"
+    ]
+   },
+   {
+    "question": "Best catchphrase?",
+    "options": [
+     "Austin 3:16",
+     "If you smell what The Rock is cooking",
+     "Ooh yeah!",
+     "Whoooo!",
+     "You can't see me"
+    ]
+   },
+   {
+    "question": "Best heel of all time?",
+    "options": [
+     "Ric Flair",
+     "Roddy Piper",
+     "Triple H",
+     "Roman Reigns",
+     "MJF"
+    ]
+   },
+   {
+    "question": "Best babyface of all time?",
+    "options": [
+     "Hulk Hogan",
+     "Stone Cold Steve Austin",
+     "John Cena",
+     "Sting",
+     "Cody Rhodes"
+    ]
+   },
+   {
+    "question": "Best commentary team?",
+    "options": [
+     "Jim Ross & Jerry Lawler",
+     "Gorilla Monsoon & Bobby Heenan",
+     "Jim Ross & Paul Heyman",
+     "Michael Cole & Pat McAfee"
+    ]
+   },
+   {
+    "question": "Best wrestling documentary?",
+    "options": [
+     "Dark Side of the Ring",
+     "Beyond the Mat",
+     "Wrestling with Shadows",
+     "Andre the Giant (HBO)",
+     "The Resurrection of Jake the Snake"
+    ]
+   },
+   {
+    "question": "Best wrestling book?",
+    "options": [
+     "Have a Nice Day! (Mick Foley)",
+     "Hitman (Bret Hart)",
+     "To Be the Man (Ric Flair)",
+     "The Death of WCW",
+     "Ring of Hell"
+    ]
+   },
+   {
+    "question": "Most stacked roster ever?",
+    "options": [
+     "WWF 2000",
+     "WCW 1997",
+     "New Japan 2018",
+     "WWE today",
+     "AEW today"
+    ]
+   },
+   {
+    "question": "Best world title design?",
+    "options": [
+     "Winged Eagle",
+     "Big Gold Belt",
+     "The Spinner",
+     "Undisputed WWE title (today)",
+     "AEW World title"
+    ]
+   },
+   {
+    "question": "Best Intercontinental Champion ever?",
+    "options": [
+     "Randy Savage",
+     "Mr. Perfect",
+     "Shawn Michaels",
+     "Chris Jericho",
+     "The Honky Tonk Man"
+    ]
+   },
+   {
+    "question": "Toughest wrestler ever?",
+    "options": [
+     "Mick Foley",
+     "Terry Funk",
+     "Stan Hansen",
+     "Kenta Kobashi",
+     "Sabu"
+    ]
+   },
+   {
+    "question": "Best big man ever?",
+    "options": [
+     "Andre the Giant",
+     "Vader",
+     "The Undertaker",
+     "Big Show",
+     "Kane"
+    ]
+   },
+   {
+    "question": "Best high-flyer ever?",
+    "options": [
+     "Rey Mysterio",
+     "Jeff Hardy",
+     "Ricochet",
+     "Will Ospreay",
+     "Kota Ibushi"
+    ]
+   },
+   {
+    "question": "Best rivalry ever?",
+    "options": [
+     "Austin vs. McMahon",
+     "Flair vs. Steamboat",
+     "Austin vs. The Rock",
+     "Hart vs. Michaels",
+     "Cena vs. Punk"
+    ]
+   },
+   {
+    "question": "Who really won the Monday Night Wars?",
+    "options": [
+     "WWF",
+     "WCW",
+     "ECW",
+     "The fans"
+    ]
+   },
+   {
+    "question": "Best manager-wrestler pairing?",
+    "options": [
+     "Paul Heyman & Brock Lesnar",
+     "Bobby Heenan & Andre the Giant",
+     "Miss Elizabeth & Randy Savage",
+     "Paul Bearer & The Undertaker",
+     "Jimmy Hart & The Honky Tonk Man"
+    ]
+   },
+   {
+    "question": "Best celebrity in a wrestling ring?",
+    "options": [
+     "Mike Tyson",
+     "Mr. T",
+     "Lawrence Taylor",
+     "Bad Bunny",
+     "Logan Paul"
+    ]
+   },
+   {
+    "question": "Best gimmick ever?",
+    "options": [
+     "The Undertaker",
+     "Goldust",
+     "Razor Ramon",
+     "The Fiend",
+     "Stone Cold Steve Austin"
+    ]
+   },
+   {
+    "question": "Worst gimmick ever?",
+    "options": [
+     "The Shockmaster",
+     "Mantaur",
+     "The Gobbledy Gooker",
+     "Red Rooster",
+     "Isaac Yankem, DDS"
+    ]
+   },
+   {
+    "question": "Best wrestling family?",
+    "options": [
+     "The Harts",
+     "The Funks",
+     "The Anoa'i family",
+     "The Rhodes family",
+     "The Guerreros"
+    ]
+   },
+   {
+    "question": "Best Japanese wrestler ever?",
+    "options": [
+     "Mitsuharu Misawa",
+     "Kenta Kobashi",
+     "Jushin Thunder Liger",
+     "Hiroshi Tanahashi",
+     "Kazuchika Okada"
+    ]
+   },
+   {
+    "question": "Best luchador ever?",
+    "options": [
+     "El Santo",
+     "Blue Demon",
+     "Mil Máscaras",
+     "Rey Mysterio",
+     "Penta"
+    ]
+   },
+   {
+    "question": "Best women's division era?",
+    "options": [
+     "Trish & Lita era",
+     "Divas era",
+     "Women's Revolution (2015–)",
+     "AEW",
+     "Stardom"
+    ]
+   },
+   {
+    "question": "Best ECW original?",
+    "options": [
+     "Taz",
+     "Sabu",
+     "Rob Van Dam",
+     "The Sandman",
+     "Tommy Dreamer"
+    ]
+   },
+   {
+    "question": "Tables, ladders or chairs?",
+    "options": [
+     "Tables",
+     "Ladders",
+     "Chairs"
+    ]
+   },
+   {
+    "question": "Most underrated wrestler ever?",
+    "options": [
+     "Arn Anderson",
+     "Curt Hennig",
+     "Dean Malenko",
+     "Christian",
+     "Cesaro"
+    ]
+   },
+   {
+    "question": "Best wrestling video game series?",
+    "options": [
+     "SmackDown! (PS1/PS2)",
+     "WWE 2K",
+     "Fire Pro Wrestling",
+     "WCW/nWo (N64)",
+     "AEW Fight Forever"
+    ]
+   },
+   {
+    "question": "Best entrance ever?",
+    "options": [
+     "The Undertaker",
+     "Shinsuke Nakamura",
+     "Sting (WCW rafters)",
+     "Triple H (water spit)",
+     "Bray Wyatt"
+    ]
+   },
+   {
+    "question": "Best decade for wrestling?",
+    "options": [
+     "The '80s",
+     "The '90s",
+     "The 2000s",
+     "The 2010s",
+     "The 2020s"
+    ]
+   }
+  ]
+ }
 ]
