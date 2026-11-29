@@ -424,6 +424,12 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .remind-line { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 0;
   padding-top: 14px; border-top: 1px solid var(--steel); color: var(--text); font-weight: 700; font-size: 16px; }
 .remind-line .cta { min-height: 40px; font-size: 16px; }
+.remind-offer { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--steel); text-align: center; }
+.remind-offer > p { margin: 0 0 10px; color: var(--text); font-weight: 700; font-size: 16px; }
+.remind-choices { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.remind-choices .cta { min-height: 40px; font-size: 16px; }
+.remind-email { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.remind-email .field { width: min(240px, 100%); }
 
 /* ---------- friend leagues ---------- */
 .league-name { font-size: clamp(44px, 12vw, 80px); margin: 14px 0 18px; overflow-wrap: anywhere; }

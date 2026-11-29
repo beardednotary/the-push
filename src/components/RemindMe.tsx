@@ -20,7 +20,7 @@ export function EmailFlag({ value }: { value: "on" | null }) {
 }
 
 /** The email sign-up: one field, then "check your inbox". */
-function EmailForm({ compact = false, lead }: { compact?: boolean; lead?: React.ReactNode }) {
+function EmailForm({ compact = false, inline = false, lead }: { compact?: boolean; inline?: boolean; lead?: React.ReactNode }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<string | null>(null); // the saved flag, then the latest reply
   const [busy, setBusy] = useState(false);
@@ -50,8 +50,8 @@ function EmailForm({ compact = false, lead }: { compact?: boolean; lead?: React.
   return (
     <>
       {lead}
-      <form className={compact ? "remind-line" : "post"} onSubmit={submit}>
-        <input className="field" type="email" placeholder="Your email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} required />
+      <form className={inline ? "remind-email" : compact ? "remind-line" : "post"} onSubmit={submit}>
+        <input className="field" type="email" placeholder="Your email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} required autoFocus={inline} />
         <button className="cta ghost" disabled={busy}>
           <span>{busy ? "One sec" : "Email me"}</span>
         </button>
@@ -84,10 +84,29 @@ async function post(body: object) {
   await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 }
 
+/** The player's Iron Man streak, refreshed when a finish is recorded (client.track fires push:career). */
+function useStreak(): number {
+  const [streak, setStreak] = useState(0);
+  useEffect(() => {
+    const load = () =>
+      fetch(`/api/player?id=${playerId()}`)
+        .then((r) => r.json())
+        .then((d) => setStreak(Number(d?.career?.streak) || 0))
+        .catch(() => {});
+    load();
+    window.addEventListener("push:career", load);
+    return () => window.removeEventListener("push:career", load);
+  }, []);
+  return streak;
+}
+
 export function RemindMe({ compact = false }: { compact?: boolean }) {
   const [state, setState] = useState<State>("loading");
   const [justTurnedOn, setJustTurnedOn] = useState(false);
   const [emailInstead, setEmailInstead] = useState(false);
+  const [emailOn, setEmailOn] = useState(false); // this browser already asked for the email
+  const streak = useStreak();
+  useEffect(() => setEmailOn(Boolean(safeGet(EMAIL_KEY))), []);
 
   useEffect(() => {
     (async () => {
@@ -134,17 +153,29 @@ export function RemindMe({ compact = false }: { compact?: boolean }) {
   if (state === "loading") return null;
   const noPush = state === "hidden" || state === "ios-install" || state === "denied";
 
-  // the one-line version under the finish moment: only an offer, never the setup or settings
+  // under the finish moment, every night a game is finished: one offer, notification or email,
+  // never the setup or settings; quiet for anyone already reminded either way
   if (compact) {
     if (state === "on" && justTurnedOn) return <p className="remind-line">You&apos;re on tomorrow&apos;s card.</p>;
-    if (noPush) return <EmailForm compact lead={<p className="remind-line">Want tomorrow&apos;s card in your inbox?</p>} />;
-    if (state !== "off" && state !== "working" && state !== "error") return null;
+    if (state === "on" || (emailOn && !emailInstead)) return null;
     return (
-      <div className="remind-line">
-        <span>Will you be in the title picture tomorrow?</span>
-        <button className="cta ghost" onClick={turnOn} disabled={state === "working"}>
-          <span>{state === "working" ? "One sec" : "Remind me"}</span>
-        </button>
+      <div className="remind-offer">
+        <p>{streak >= 2 ? `Day ${streak} streak. Don't lose it: get a nudge tomorrow.` : "Want a nudge when tomorrow's card drops?"}</p>
+        <div className="remind-choices">
+          {!noPush && (
+            <button className="cta ghost" onClick={turnOn} disabled={state === "working"}>
+              <span>{state === "working" ? "One sec" : "🔔 Notification"}</span>
+            </button>
+          )}
+          {emailInstead ? (
+            <EmailForm compact inline />
+          ) : (
+            <button className="cta ghost" onClick={() => setEmailInstead(true)}>
+              <span>✉️ Email</span>
+            </button>
+          )}
+        </div>
+        {state === "error" && <p className="muted small">That didn&apos;t work. Try the email instead.</p>}
       </div>
     );
   }
@@ -174,11 +205,9 @@ export function RemindMe({ compact = false }: { compact?: boolean }) {
           {emailInstead ? (
             <EmailForm />
           ) : (
-            <p className="muted">
-              <button className="linkish" onClick={() => setEmailInstead(true)}>
-                Rather have an email?
-              </button>
-            </p>
+            <button className="cta ghost" style={{ marginLeft: 10 }} onClick={() => setEmailInstead(true)}>
+              <span>✉️ Email me instead</span>
+            </button>
           )}
         </>
       )}
