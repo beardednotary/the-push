@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/meta";
+import { GameAbout } from "@/components/GameAbout";
 import { puzzleNumber, todayKey } from "@/lib/day";
 import { ringCard } from "@/lib/cards";
 import RingGame from "./RingGame";
@@ -11,5 +12,10 @@ export default async function RingPage() {
   const day = todayKey();
   const grid = await ringCard(day);
   const side = ({ id, label, detail }: { id: string; label: string; detail: string }) => ({ id, label, detail });
-  return <RingGame key={day} day={day} number={puzzleNumber(day)} rows={grid.rows.map(side)} cols={grid.cols.map(side)} />;
+  return (
+    <>
+      <RingGame key={day} day={day} number={puzzleNumber(day)} rows={grid.rows.map(side)} cols={grid.cols.map(side)} />
+      <GameAbout game="ring" />
+    </>
+  );
 }

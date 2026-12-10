@@ -15,7 +15,10 @@ const BANNER = {
  * Pass banner: false where the segment has its own opengraph-image file (the per-result share
  * cards); naming the banner here would replace that card.
  */
-export function pageMeta(path: string, title: string, description = SITE_DESCRIPTION, extra: Metadata = {}, banner = true): Metadata {
+export function pageMeta(path: string, rawTitle: string, rawDescription = SITE_DESCRIPTION, extra: Metadata = {}, banner = true): Metadata {
+  // grid labels carry soft hyphens for narrow squares; in a search result they show as junk
+  const title = rawTitle.replace(/\u00ad/g, "");
+  const description = rawDescription.replace(/\u00ad/g, "");
   // omit the key entirely when not naming the banner: an explicit undefined also wipes the file-based card
   const images = banner ? { images: [BANNER] } : {};
   return {

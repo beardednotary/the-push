@@ -487,3 +487,10 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .wd-mini { display: grid; gap: 3px; }
 .wd-mini div { display: flex; gap: 3px; }
 .wd-mini i { width: 22px; height: 22px; display: block; }
+
+/* the server-rendered "what is this" block under each game */
+.game-about { margin: 36px auto 8px; padding-top: 18px; border-top: 1px solid var(--plate); color: var(--text-2); }
+.game-about h1 { font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); margin: 0 0 8px; }
+.game-about p { margin: 0 0 10px; max-width: 36em; font-size: 15px; }
+.game-about ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.game-about a { color: var(--gold); }

@@ -36,11 +36,11 @@ export default function Home() {
         <div className="hero-copy wrap">
           <Plate tone="gold">Tonight&apos;s card · {prettyDay(day)}</Plate>
           <h1 className="chrome">
-            Two matches.
+            Three matches.
             <br />
             One night.
           </h1>
-          <p>Daily wrestling trivia. A new card drops every night at midnight Eastern.</p>
+          <p>Daily wrestling games: a trivia quiz, a wrestling grid and Wrestling Wordle. A new card drops every night at midnight Eastern.</p>
           <Link className="cta" href="/five">
             <span>Ring the bell</span>
           </Link>
@@ -73,7 +73,6 @@ export default function Home() {
         <section className="segment">
           <div className="meta">
             <Plate tone="dark">Dark match</Plate>
-            <Plate tone="red">New</Plate>
           </div>
           <h2 className="chrome">Wrestling Wordle</h2>
           <p>One mystery wrestler, eight guesses. Every guess shows promotions, era, world titles and more. Fewer guesses ranks higher.</p>
