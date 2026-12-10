@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { pastDays } from "@/lib/archive";
-import { MIN_INDEXED, allPairs, categoryHref, pairHref } from "@/lib/grid";
+import { categoryHref } from "@/lib/grid";
 import { allCriteria } from "@/lib/ring";
 import { hadWordle } from "@/lib/wordle";
 
@@ -20,13 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(hadWordle(day) ? [{ url: `${BASE}/wordle/answers/${n}`, lastModified, changeFrequency: "monthly" as const, priority: 0.5 }] : []),
     ];
   });
-  // the grid guide only changes when the data is re-imported
-  const guide = [
-    ...allCriteria().map((c) => ({ url: `${BASE}${categoryHref(c)}`, changeFrequency: "monthly" as const, priority: 0.5 })),
-    ...allPairs()
-      .filter((p) => p.count >= MIN_INDEXED)
-      .map((p) => ({ url: `${BASE}${pairHref(p.a, p.b)}`, changeFrequency: "monthly" as const, priority: 0.4 })),
-  ];
+  // the grid guide only changes when the data is re-imported. Only the category pages are
+  // listed: the ~1,400 pair pages stay live and linked from them, but a young site's crawl
+  // budget goes further on the pages people search for (Search Console, Dec 2026: 1,542
+  // "Discovered - currently not indexed", nearly all pair pages).
+  const guide = allCriteria().map((c) => ({ url: `${BASE}${categoryHref(c)}`, changeFrequency: "monthly" as const, priority: 0.5 }));
   return [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${BASE}/five`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
