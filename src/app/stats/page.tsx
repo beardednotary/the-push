@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { isAdmin } from "@/lib/admin";
 import { Bug, Plate } from "@/components/Chrome";
 import { addDays, puzzleNumber, todayKey } from "@/lib/day";
-import { disputeGroups, settleDispute } from "@/lib/disputes";
+import { disputeGroups, settleDispute, undoAccept } from "@/lib/disputes";
 import { acceptFix, dismissFix, reviewFixes, syncRepoTags } from "@/lib/fixes";
 import { sheetHookOn } from "@/lib/sheet";
 import { pollFor, pollsLeft, writeIns } from "@/lib/polls";
@@ -80,8 +80,10 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     "use server";
     const s = await auth();
     if (!isAdmin(s?.user?.email)) notFound();
-    const verdict = form.get("verdict") === "accepted" ? "accepted" : "rejected";
-    await settleDispute(String(form.get("key") ?? ""), verdict);
+    const key = String(form.get("key") ?? "");
+    const verdict = form.get("verdict");
+    if (verdict === "undo") await undoAccept(key);
+    else await settleDispute(key, verdict === "accepted" ? "accepted" : "rejected");
     redirect("/stats#disputes");
   }
 
@@ -243,9 +245,15 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                                 Add to the sheet: <code>{g.csv}</code>
                               </>
                             )}
+                            <form action={settle} style={{ display: "inline" }}>
+                              <input type="hidden" name="key" value={g.key} />
+                              <button className="cta ghost" name="verdict" value="undo" style={{ marginLeft: 8 }}>
+                                <span>Undo</span>
+                              </button>
+                            </form>
                           </>
                         ) : g.status === "rejected" ? (
-                          <span className="muted">Rejected</span>
+                          <span className="muted">{g.sheet === "undone" ? "Accepted, then undone (and removed in the sheet)" : g.sheet?.startsWith("undo:") ? `Undone on the site; the sheet didn't take the remove row (${g.sheet.slice(6)})` : "Rejected"}</span>
                         ) : (
                           <form action={settle} style={{ display: "flex", gap: 8 }}>
                             <input type="hidden" name="key" value={g.key} />

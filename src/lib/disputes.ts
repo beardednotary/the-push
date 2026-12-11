@@ -109,6 +109,21 @@ export async function disputeGroups(): Promise<DisputeGroup[]> {
     .sort((a, b) => Number(Boolean(a.status)) - Number(Boolean(b.status)) || b.count - a.count);
 }
 
+/** Take back an accept that turned out wrong: the tag goes away at once, and a "remove" row
+ *  follows the "add" row in the sheet so the next data build drops it too. Road Agent flair stays. */
+export async function undoAccept(key: string) {
+  const [id, crit] = key.split(":");
+  const w = getWrestler(Number(id));
+  const c = criterion(crit);
+  if (!w || !c || (await store.hashGet(DONE))[key] !== "accepted") return;
+  await store.hashDel(OVERRIDES, key);
+  await store.hashSet(DONE, { [key]: "rejected" });
+  if ((await store.hashGet(SHEET))[key] === "added") {
+    const sheet = await appendTagRows([[w.name, crit, "remove", `Undid a player dispute accept: ${c.label.replace(/\u00ad/g, "")}`]]);
+    await store.hashSet(SHEET, { [key]: sheet.ok ? "undone" : `undo: ${sheet.error ?? "failed"}` });
+  }
+}
+
 export async function settleDispute(key: string, verdict: "accepted" | "rejected") {
   const [id, crit] = key.split(":");
   if (!getWrestler(Number(id)) || !criterion(crit)) return;
