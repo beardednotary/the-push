@@ -166,7 +166,7 @@ CRITERIA = [
     ("european", "title", "wwe", "European Champion", "Held the WWF/WWE European Championship."),
     ("nxtChamp", "title", "nxt", "NXT Champion", "Held the NXT Championship."),
     ("twentyFourSeven", "title", "wwe", "24/7 Champion", "Held the WWE 24/7 Championship."),
-    ("tag", "title", "tag", "Tag Team Champion", "Held any tag team title in WWE, WCW, ECW, NXT or TNA. NXT, Raw and SmackDown tag titles all count."),
+    ("tag", "title", "tag", "Tag Team Champion", "Held any tag team title in WWE, WCW, ECW, NXT, TNA or AEW. NXT, Raw and SmackDown tag titles all count."),
     ("womens", "title", "womens", "Women's Champion", "Held any singles women's title in WWE or NXT, including the Divas title."),
     ("rumble", "accolade", "rumble", "Rumble Winner", "Won a Royal Rumble match (men's or women's)."),
     ("wmMain", "accolade", "wm", "WM Main Event", "Was in the final match of a WrestleMania night."),
