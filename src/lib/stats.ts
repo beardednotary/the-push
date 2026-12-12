@@ -26,6 +26,16 @@ export const STAT_EVENTS = [
   "ring:story_tap",
   "wordle:story",
   "wordle:story_tap",
+  "five:promo", // shared or saved a "Cut a promo" image
+  "five:promo_tap",
+  "ring:promo",
+  "ring:promo_tap",
+  "ringjp:promo",
+  "ringjp:promo_tap",
+  "wordle:promo",
+  "wordle:promo_tap",
+  "backstage:show", // the sign-in segment after a game (badge waiting or streak at stake)
+  "backstage:signin",
   // someone opened a shared link (utm_source=share), by the game or poll that sent it
   "five:arrive",
   "ring:arrive",

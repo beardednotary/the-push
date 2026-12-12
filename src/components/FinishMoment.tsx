@@ -65,7 +65,7 @@ export function FinishMoment({ storageKey, label, score, of, sub, share }: Props
           {of !== undefined && <small>/{of}</small>}
         </div>
         <div className="moment-sub">{sub}</div>
-        <ShareButton {...share} />
+        <ShareButton {...share} promo={false} />
         <RemindMe compact />
         <button className="moment-skip" onClick={() => setOpen(false)}>
           See full results

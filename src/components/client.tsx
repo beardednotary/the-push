@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Plate } from "./Chrome";
 import type { Region } from "@/lib/regions";
+import { promoLines } from "@/lib/promo";
+import { parseResult } from "@/lib/share";
+import { signInHref } from "@/lib/redirect";
 
 export function safeGet(key: string): string | null {
   try {
@@ -83,7 +86,7 @@ export const SHARE_MEDIUMS = ["five", "ring", "ringjp", "wordle", "poll"] as con
 
 /** The post-game challenge: sends the result plus a link whose preview is the player's score card,
  *  and on phones that can share images, the result as a 9:16 story image with the address on it. */
-export function ShareButton({ text, path, game, teaser, dare }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string }) {
+export function ShareButton({ text, path, game, teaser, dare, promo = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string; promo?: boolean }) {
   const [copied, setCopied] = useState(false);
   const [by, setBy] = useState<string | null>(null);
   const [story, setStory] = useState<File | null>(null);
@@ -144,7 +147,70 @@ export function ShareButton({ text, path, game, teaser, dare }: { text: string; 
           <span>Share to your story</span>
         </button>
       )}
+      {promo && <Promo path={path} game={game} by={by} />}
       <p className="muted small">{teaser}</p>
+    </div>
+  );
+}
+
+/** "Cut a promo": pick a line, get the result as a backstage interview graphic to share. */
+function Promo({ path, game, by }: { path: string; game: string; by: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [l, setL] = useState(0);
+  const [file, setFile] = useState<File | null>(null);
+  const m = /^\/r\/(five|ring|wordle)\/(\d+)\/([^/?]+)$/.exec(path);
+  const r = m ? parseResult(m[1], m[2], m[3]) : null;
+  const streak = Number(safeGet("push:streak") ?? 0);
+  const lines = r ? promoLines(r, streak) : [];
+  const src = `${path}/promo?${new URLSearchParams({ l: String(l), s: String(streak), ...(by ? { by } : {}) })}`;
+  useEffect(() => {
+    // fetched ahead, like the story image: iOS only opens the share sheet straight from a tap
+    if (!open || typeof navigator.canShare !== "function") return;
+    setFile(null);
+    fetch(src)
+      .then((res) => (res.ok ? res.blob() : Promise.reject()))
+      .then((b) => {
+        const f = new File([b], "the-push-promo.png", { type: "image/png" });
+        if (navigator.canShare({ files: [f] })) setFile(f);
+      })
+      .catch(() => {});
+  }, [open, src]);
+  if (!r || !lines.length) return null;
+  async function share() {
+    if (!file) return;
+    track(`${game}:promo_tap`);
+    try {
+      await navigator.share({ files: [file], text: `${location.origin}/?utm_source=share&utm_medium=${game}` });
+      track(`${game}:promo`);
+    } catch {} // closed the share sheet
+  }
+  if (!open) {
+    return (
+      <button className="cta ghost full" style={{ marginTop: 10 }} onClick={() => setOpen(true)}>
+        <span>Cut a promo</span>
+      </button>
+    );
+  }
+  return (
+    <div className="promo">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={`${lines[l].main} ${lines[l].kicker}`} width={1080} height={1350} />
+      <div className="promo-actions">
+        {lines.length > 1 && (
+          <button className="cta ghost" onClick={() => setL((l + 1) % lines.length)}>
+            <span>Next line</span>
+          </button>
+        )}
+        {file ? (
+          <button className="cta gold" onClick={share}>
+            <span>Share promo</span>
+          </button>
+        ) : (
+          <a className="cta gold" href={src} download="the-push-promo.png" onClick={() => track(`${game}:promo`)}>
+            <span>Save image</span>
+          </a>
+        )}
+      </div>
     </div>
   );
 }
@@ -279,6 +345,8 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
 
   if (next === null) {
     return (
+      <>
+      <Backstage day={day} />
       <div className="upnext">
         <Plate tone="gold">That&apos;s the whole card</Plate>
         <h2 className="chrome">Next card in {left ?? "…"}</h2>
@@ -287,10 +355,13 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
           <span>See how everyone did</span>
         </Link>
       </div>
+      </>
     );
   }
   const copy = next ?? order[0];
   return (
+    <>
+    <Backstage day={day} />
     <div className="upnext">
       <Plate tone="gold">Up next · {copy.slot}</Plate>
       <h2 className="chrome">{copy.title}</h2>
@@ -298,6 +369,67 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
       <Link className="cta" href={`/${copy.id}`}>
         <span>Ring the bell</span>
       </Link>
+    </div>
+    </>
+  );
+}
+
+/** Between matches: a sign-in pitch, only for players with something riding on it. A badge
+ *  earned from an accepted dispute waits to be claimed, or a streak of 3+ lives on this phone
+ *  only. "Later" hides it for the rest of the night. */
+function Backstage({ day }: { day: string }) {
+  const [pitch, setPitch] = useState<{ kind: "badge"; flair: string } | { kind: "streak"; streak: number; rank: string } | null>(null);
+  const key = `push:backstage:${day}`;
+  useEffect(() => {
+    if (safeGet(key)) return;
+    fetch(`/api/player?id=${playerId()}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.signedIn) return;
+        const p = d.flair ? { kind: "badge" as const, flair: d.flair } : d.career?.streak >= 3 ? { kind: "streak" as const, streak: d.career.streak, rank: d.career.rank } : null;
+        if (!p) return;
+        setPitch(p);
+        if (!safeGet(`${key}:seen`)) {
+          safeSet(`${key}:seen`, "1");
+          track("backstage:show");
+        }
+      })
+      .catch(() => {});
+  }, [key]);
+  if (!pitch) return null;
+  const later = () => {
+    safeSet(key, "1");
+    setPitch(null);
+  };
+  const href = signInHref(typeof location === "undefined" ? null : location.pathname);
+  return (
+    <div className="backstage">
+      <Plate tone="dark">Backstage · Between matches</Plate>
+      {pitch.kind === "badge" ? (
+        <>
+          <h2 className="chrome">Your call was right.</h2>
+          <div className="tags">
+            <Plate tone="gold">{pitch.flair}</Plate>
+            <span className="muted" style={{ alignSelf: "center", marginLeft: 8 }}>Unclaimed</span>
+          </div>
+          <p>You flagged a wrong answer and we fixed the grid. Sign in and the badge goes next to your name on every leaderboard.</p>
+        </>
+      ) : (
+        <>
+          <h2 className="chrome">Day {pitch.streak}. Don&apos;t lose it.</h2>
+          <div className="tags">
+            <Plate tone="red">{pitch.streak}-day streak</Plate>
+            <Plate tone="dark">{pitch.rank}</Plate>
+          </div>
+          <p>Your streak lives on this phone only. Sign in to keep it on any device and to compete for the belts.</p>
+        </>
+      )}
+      <Link className="cta gold" href={href} onClick={() => track("backstage:signin")}>
+        <span>{pitch.kind === "badge" ? "Claim it" : "Save my streak"}</span>
+      </Link>
+      <button className="later" onClick={later}>
+        Later
+      </button>
     </div>
   );
 }

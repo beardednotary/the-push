@@ -36,3 +36,8 @@ export async function recruitCounts(): Promise<Record<string, number>> {
   const all = await store.hashGet(RECRUITS);
   return Object.fromEntries(Object.entries(all).map(([id, n]) => [id, Number(n)]));
 }
+
+/** The player a share code belongs to, if they've shared before. */
+export async function sharerOf(ref: string): Promise<string | null> {
+  return (await store.hashGet(CODES))[ref] ?? null;
+}
