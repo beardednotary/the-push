@@ -8,7 +8,7 @@ import { SignInNudge } from "@/components/account";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
-import { SECONDS_PER_QUESTION, pointsFor } from "@/lib/scoring";
+import { SECONDS_PER_QUESTION, fiftyPoints, pointsFor } from "@/lib/scoring";
 import { MARK_EMOJI, fiveCode, sharePath, type Mark } from "@/lib/share";
 
 interface Q {
@@ -20,11 +20,13 @@ interface Answered {
   choice: number | null;
   ms: number;
   answer: number;
+  fifty?: boolean; // used the 50/50 here: half points
 }
 interface Saved {
   answers: Answered[];
   startedAt: number | null; // wall clock when the current question appeared
   untimed?: boolean; // no clock: 100 per right answer, not ranked
+  out?: number[]; // the 50/50 on the current question: the two options taken away
 }
 
 const LIMIT = SECONDS_PER_QUESTION * 1000;
@@ -32,7 +34,7 @@ const KEYS = ["A", "B", "C", "D"];
 
 function points(a: Answered, untimed?: boolean) {
   const right = a.choice === a.answer;
-  return untimed ? (right ? 100 : 0) : pointsFor(right, a.ms);
+  return fiftyPoints(untimed ? (right ? 100 : 0) : pointsFor(right, a.ms), a.fifty);
 }
 
 export default function FiveGame({ day, number, questions }: { day: string; number: number; questions: Q[] }) {
@@ -56,7 +58,7 @@ export default function FiveGame({ day, number, questions }: { day: string; numb
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ index, choice, notrack: notTracked() }),
       }).then((r) => r.json());
-      const a: Answered = { choice, ms, answer: r.answer };
+      const a: Answered = saved.out ? { choice, ms, answer: r.answer, fifty: true } : { choice, ms, answer: r.answer };
       setReveal(a);
       setTimeout(() => {
         const answers = [...saved.answers, a];
@@ -131,6 +133,21 @@ export default function FiveGame({ day, number, questions }: { day: string; numb
   const secsLeft = Math.ceil(left / 1000);
   const shown = reveal;
   const total = saved.answers.reduce((s, a) => s + points(a, untimed), 0);
+  // one 50/50 a game, like a lifeline
+  const fiftyUsed = Boolean(saved.out) || saved.answers.some((a) => a.fifty);
+  async function fifty() {
+    if (fiftyUsed || shown || locked.current) return;
+    const r = await fetch("/api/five/fifty", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ index }),
+    })
+      .then((r) => r.json())
+      .catch(() => ({}));
+    if (!Array.isArray(r.out) || locked.current) return;
+    track("five:fifty");
+    save({ ...saved, out: r.out });
+  }
 
   return (
     <>
@@ -156,18 +173,29 @@ export default function FiveGame({ day, number, questions }: { day: string; numb
         </p>
         <div className="lowers" key={`${q.id}-o`}>
           {q.options.map((opt, i) => {
+            const gone = saved.out?.includes(i);
             let cls = "lower";
             if (shown && i === shown.answer) cls += " right";
             else if (shown && i === shown.choice) cls += " wrong";
+            else if (gone) cls += " out";
             return (
-              <button key={opt} className={cls} disabled={!!shown} onClick={() => commit(i)}>
+              <button key={opt} className={cls} disabled={!!shown || gone} onClick={() => commit(i)} aria-label={gone ? `${opt}, taken away` : undefined}>
                 <span>
                   <b>{KEYS[i]}</b>
-                  {opt}
+                  <s>{opt}</s>
                 </span>
+                {gone && !shown && <em>Out</em>}
               </button>
             );
           })}
+        </div>
+        <div className="fifty-row">
+          <button className="tag-btn ref fifty" disabled={fiftyUsed || !!shown} onClick={fifty}>
+            <span>
+              <span className="t">{fiftyUsed ? "50/50 used" : "50/50"}</span>
+              <span className="c">Half points</span>
+            </span>
+          </button>
         </div>
         <div className="flash" aria-live="polite">
           {shown && shown.choice === shown.answer && <Plate tone="gold">+{points(shown, untimed)}</Plate>}
@@ -191,6 +219,7 @@ export default function FiveGame({ day, number, questions }: { day: string; numb
 function mark(a: Answered, untimed: boolean): Mark {
   if (a.choice === null) return "X";
   if (a.choice !== a.answer) return "R";
+  if (a.fifty) return "H";
   return untimed || pointsFor(true, a.ms) >= 150 ? "G" : "Y";
 }
 
@@ -243,6 +272,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
                   <small>
                     {ok ? q.options[a.answer] : `${a.choice === null ? "Time ran out" : `You said ${q.options[a.choice]}`} · answer: ${q.options[a.answer]}`}
                     {!untimed && ` · ${(a.ms / 1000).toFixed(1)}s`}
+                    {a.fifty && " · 50/50"}
                   </small>
                 </span>
                 <span className="num">{pts[i]}</span>
@@ -255,7 +285,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
           {untimed ? (
             <p className="muted">Untimed games aren&apos;t ranked. Ring the bell tomorrow to race the clock for the leaderboard.</p>
           ) : (
-            <Leaderboard game="five" day={day} payload={{ answers: answers.map(({ choice, ms }) => ({ choice, ms })) }} format={(s) => String(s)} />
+            <Leaderboard game="five" day={day} payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} format={(s) => String(s)} />
           )}
         </div>
         <Poll />

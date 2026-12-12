@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
 import { RememberRef } from "@/components/client";
 import { puzzleNumber, todayKey } from "@/lib/day";
-import { HIT_COLOR, MARK_COLOR, headline, parseResult } from "@/lib/share";
+import { HIT_COLOR, MARK_COLOR, RING_COLOR, headline, parseResult } from "@/lib/share";
 
 export const dynamic = "force-dynamic";
 
@@ -69,8 +69,8 @@ export default async function SharedResultPage({ params, searchParams }: { param
           ) : (
             <div className="ring-result">
               <div className="minigrid" aria-label="Squares filled">
-                {r.cells.map((c, i) => (
-                  <i key={i} className={c ? "on" : ""} />
+                {r.marks.map((m, i) => (
+                  <i key={i} className={m === "0" ? "" : m === "1" ? "on" : "hint"} style={m === "t" || m === "r" ? { background: RING_COLOR[m] } : undefined} />
                 ))}
               </div>
               <div>

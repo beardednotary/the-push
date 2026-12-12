@@ -271,3 +271,27 @@ export function cellAnswers(grid: Grid, cell: number, extra?: Overrides): Wrestl
   const [r, c] = cellCriteria(grid, cell);
   return WRESTLERS.filter((w) => fits(w, r.id, c.id, extra)); // WRESTLERS is already sorted by popularity
 }
+
+/** Tag in's clue: initials for a full name ("S.C.S.A."), first letter plus blanks for one name
+ *  ("S _ _ _ _"). A leading "The" is dropped: The Undertaker is one name. */
+export function nameClue(name: string): string {
+  const words = name.replace(/^the\s+/i, "").trim().split(/\s+/);
+  if (words.length > 1) return words.map((w) => `${w[0].toUpperCase()}.`).join("");
+  const [first, ...rest] = Array.from(words[0]);
+  return [first.toUpperCase(), ...rest.map((ch) => (/\p{L}|\d/u.test(ch) ? "_" : ch))].join(" ");
+}
+
+const ERA_WORD: Record<string, string> = { d1980s: "the 80s", d1990s: "the 90s", d2000s: "the 2000s", d2010s: "the 2010s", d2020s: "the 2020s" };
+
+/** A hint for one square. Tag in names the best-known answer not used elsewhere on the card;
+ *  Ref's count says how many fit, plus the earliest era of that same wrestler. */
+export function cellHint(grid: Grid, cell: number, kind: "tag" | "ref", used: number[], extra?: Overrides): string | null {
+  if (cell < 0 || cell > 8) return null;
+  const answers = cellAnswers(grid, cell, extra);
+  const pick = answers.find((w) => !used.includes(w.id));
+  if (!pick) return null;
+  if (kind === "tag") return nameClue(pick.name);
+  const n = answers.length; // the same count as "possible" on the results screen
+  const era = Object.keys(ERA_WORD).find((e) => has(pick, e, extra));
+  return `${n} fit${era ? ` · one wrestled in ${ERA_WORD[era]}` : ""}`;
+}

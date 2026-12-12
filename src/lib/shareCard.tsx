@@ -2,7 +2,7 @@
 // (r/.../opengraph-image) and the tall story image (r/.../story). k scales everything.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { HIT_COLOR, MARK_COLOR, type SharedResult } from "./share";
+import { HIT_COLOR, MARK_COLOR, RING_COLOR, type SharedResult } from "./share";
 
 const ASSETS = join(process.cwd(), "src/share-assets");
 export const INK = "#07080b";
@@ -62,8 +62,17 @@ function Ring({ r, k }: { r: Extract<SharedResult, { game: "ring" }>; k: number 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 34 * k, marginTop: 22 * k }}>
       <div style={{ display: "flex", flexWrap: "wrap", width: (3 * 62 + 2 * 8) * k, gap: 8 * k }}>
-        {r.cells.map((c, i) => (
-          <div key={i} style={{ display: "flex", width: 62 * k, height: 62 * k, background: c ? "#22d17a" : "#10131b", border: c ? "none" : "2px solid #2f3646" }} />
+        {r.marks.map((m, i) => (
+          <div
+            key={i}
+            style={{
+              display: "flex",
+              width: 62 * k,
+              height: 62 * k,
+              background: RING_COLOR[m],
+              ...(m === "0" ? { border: "2px solid #2f3646" } : m === "1" ? {} : { borderBottom: `${Math.round(6 * k)}px solid ${GOLD}` }), // hinted: white with a gold edge
+            }}
+          />
         ))}
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>

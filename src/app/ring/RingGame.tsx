@@ -8,8 +8,8 @@ import { SignInNudge } from "@/components/account";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
-import { ringBoardLabel } from "@/lib/scoring";
-import { ringCode, sharePath } from "@/lib/share";
+import { HINT_AFTER_MISSES, REF_HINT, TAG_HINT, hintedRarity, ringBoardLabel } from "@/lib/scoring";
+import { RING_EMOJI, ringCode, ringMark, sharePath } from "@/lib/share";
 import { REGIONS, type Region } from "@/lib/regions";
 import { Feeds } from "./Feeds";
 
@@ -23,10 +23,17 @@ interface Filled {
   name: string;
   rarity: number;
 }
+interface Clue {
+  tag?: string;
+  ref?: string;
+}
 interface Saved {
   cells: (Filled | null)[];
   guesses: number;
   done: boolean;
+  misses?: number[]; // wrong guesses per square; hints unlock at HINT_AFTER_MISSES
+  hints?: number[]; // per square: REF_HINT | TAG_HINT
+  clues?: Record<number, Clue>; // the hint text shown, so it survives a reload
 }
 interface Hit {
   id: number;
@@ -46,15 +53,35 @@ export default function RingGame({ day, number, rows, cols, region }: { day: str
   const filled = saved.cells.filter(Boolean).length;
   const over = saved.done || saved.guesses <= 0 || filled === 9;
 
+  const hints = saved.hints ?? Array(9).fill(0);
+  const used = saved.cells.filter((c): c is Filled => !!c).map((c) => c.id);
+
   function record(cell: number, hit: Filled | null) {
     const cells = saved.cells.slice();
     if (hit) cells[cell] = hit;
+    const misses = (saved.misses ?? Array(9).fill(0)).slice();
+    if (!hit) misses[cell] += 1;
     const guesses = saved.guesses - 1;
-    const next = { cells, guesses, done: guesses <= 0 || cells.every(Boolean) };
+    const next = { ...saved, cells, misses, guesses, done: guesses <= 0 || cells.every(Boolean) };
     if (saved.guesses === 9) track(`${stat}:start`);
     if (next.done) track(`${stat}:finish`);
     save(next);
     if (hit || next.done) setOpen(null);
+  }
+
+  async function takeHint(cell: number, kind: "tag" | "ref") {
+    const r = await fetch("/api/ring/hint", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cell, kind, used, region }),
+    })
+      .then((r) => r.json())
+      .catch(() => ({}));
+    if (!r.text) return;
+    track(`${stat}:hint_${kind}`);
+    const h = hints.slice();
+    h[cell] |= kind === "tag" ? TAG_HINT : REF_HINT;
+    save({ ...saved, hints: h, clues: { ...saved.clues, [cell]: { ...saved.clues?.[cell], [kind]: r.text } } });
   }
 
   return (
@@ -85,15 +112,16 @@ export default function RingGame({ day, number, rows, cols, region }: { day: str
               return (
                 <button
                   key={i}
-                  className={`cell${f ? " filled" : ""}`}
+                  className={`cell${f ? " filled" : ""}${f && hints[i] ? " hinted" : ""}`}
                   disabled={!!f || over}
                   onClick={() => setOpen(i)}
                   aria-label={f ? f.name : `${r.label} and ${cols[ci].label}`}
                 >
                   {f ? (
                     <span>
+                      {f && hints[i] ? <span className="hint-chip">{hints[i] & TAG_HINT ? "Tag" : "Ref"}</span> : null}
                       {f.name}
-                      <span className="rar">{f.rarity}%</span>
+                      <span className="rar">{hintedRarity(f.rarity, hints[i])}%</span>
                     </span>
                   ) : (
                     ""
@@ -123,13 +151,17 @@ export default function RingGame({ day, number, rows, cols, region }: { day: str
         </button>
       )}
 
-      {over && <Results day={day} number={number} cells={saved.cells} rows={rows} cols={cols} region={region} />}
+      {over && <Results day={day} number={number} cells={saved.cells} hints={hints} rows={rows} cols={cols} region={region} />}
 
       {open !== null && !over && (
         <Picker
           sides={[rows[Math.floor(open / 3)], cols[open % 3]]}
-          used={saved.cells.filter((c): c is Filled => !!c).map((c) => c.id)}
+          used={used}
           guesses={saved.guesses}
+          misses={saved.misses?.[open] ?? 0}
+          hints={hints[open]}
+          clue={saved.clues?.[open] ?? {}}
+          onHint={(kind) => takeHint(open, kind)}
           onClose={() => setOpen(null)}
           onGuess={async (hit) => {
             const r = await fetch("/api/ring/guess", {
@@ -162,6 +194,10 @@ function Picker({
   sides,
   used,
   guesses,
+  misses,
+  hints,
+  clue,
+  onHint,
   onClose,
   onGuess,
   onDispute,
@@ -169,6 +205,10 @@ function Picker({
   sides: [Side, Side];
   used: number[];
   guesses: number;
+  misses: number;
+  hints: number;
+  clue: Clue;
+  onHint: (kind: "tag" | "ref") => Promise<void>;
   onClose: () => void;
   onGuess: (hit: Hit) => Promise<boolean>;
   onDispute: (hit: Hit) => void;
@@ -179,6 +219,7 @@ function Picker({
   const [missed, setMissed] = useState<Hit | null>(null); // the rejected pick, for "tell us"
   const [told, setTold] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => input.current?.focus(), []);
@@ -240,6 +281,69 @@ function Picker({
             )}
           </p>
         )}
+        {(clue.tag || clue.ref) && (
+          <div className="clues" aria-live="polite">
+            {clue.tag && (
+              <div className="clue">
+                <span className="k">
+                  <span>Tag in</span>
+                </span>
+                <span className="v">
+                  <span>{clue.tag}</span>
+                </span>
+              </div>
+            )}
+            {clue.ref && (
+              <div className="clue ref">
+                <span className="k">
+                  <span>Ref</span>
+                </span>
+                <span className="v">
+                  <span>{clue.ref}</span>
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+        {misses >= HINT_AFTER_MISSES && guesses > 0 && (hints & 3) !== 3 && (
+          <div className="tag-offer">
+            <div className="lbl">Stuck? Call for a tag</div>
+            <div className="tag-btns">
+              {!(hints & TAG_HINT) && (
+                <button
+                  className="tag-btn tag"
+                  disabled={asking}
+                  onClick={async () => {
+                    setAsking(true);
+                    await onHint("tag");
+                    setAsking(false);
+                  }}
+                >
+                  <span>
+                    <span className="t">Tag in</span>
+                    <span className="c">Initials · +50 rarity</span>
+                  </span>
+                </button>
+              )}
+              {!(hints & REF_HINT) && (
+                <button
+                  className="tag-btn ref"
+                  disabled={asking}
+                  onClick={async () => {
+                    setAsking(true);
+                    await onHint("ref");
+                    setAsking(false);
+                  }}
+                >
+                  <span>
+                    <span className="t">Ref&apos;s count</span>
+                    <span className="c">How many · +20 rarity</span>
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         <ul className="results">
           {hits.map((h) => (
             <li key={h.id}>
@@ -268,12 +372,14 @@ function Picker({
   );
 }
 
-function Results({ day, number, cells, rows, cols, region }: { day: string; number: number; cells: (Filled | null)[]; rows: Side[]; cols: Side[]; region?: Region }) {
+function Results({ day, number, cells, hints, rows, cols, region }: { day: string; number: number; cells: (Filled | null)[]; hints: number[]; rows: Side[]; cols: Side[]; region?: Region }) {
   const squares = cells.filter(Boolean).length;
-  const rarity = cells.reduce((s, c) => s + (c ? c.rarity : 100), 0);
-  const grid = [0, 1, 2].map((r) => cells.slice(r * 3, r * 3 + 3).map((c) => (c ? "🟩" : "⬜")).join("")).join("\n");
+  const scored = cells.map((c, i) => (c ? hintedRarity(c.rarity, hints[i]) : 100));
+  const rarity = scored.reduce((a, b) => a + b, 0);
+  const marks = cells.map((c, i) => ringMark(!!c, hints[i]));
+  const grid = [0, 1, 2].map((r) => marks.slice(r * 3, r * 3 + 3).map((m) => RING_EMOJI[m]).join("")).join("\n");
   // brag about the rarest pick without naming it (a name would give away an answer)
-  const rarest = Math.min(...cells.filter((c): c is Filled => !!c).map((c) => c.rarity));
+  const rarest = Math.min(...scored.filter((_s, i) => cells[i]));
   const brag = squares > 0 && rarest <= 20 ? `\nRarest pick: ${rarest}% 👀` : "";
   const title = region ? `Immaculate Ring ${REGIONS[region].name}` : "Immaculate Ring";
   const share = `THE PUSH · ${title} No. ${number}\n${grid}\n${squares}/9 · Rarity ${rarity}${brag}`;
@@ -281,7 +387,7 @@ function Results({ day, number, cells, rows, cols, region }: { day: string; numb
     game: region ? (`ring${region}` as const) : ("ring" as const),
     text: share,
     // the score-card preview only knows the main Ring, so region results link to the grid itself
-    path: region ? `/ring/${REGIONS[region].slug}` : sharePath("ring", number, ringCode(rarity, cells.map(Boolean))),
+    path: region ? `/ring/${REGIONS[region].slug}` : sharePath("ring", number, ringCode(rarity, marks)),
     teaser: `Sends your grid (no names, no spoilers) and a link to tonight's ${title}.`,
     dare: "Can you fill the grid?",
   };
@@ -304,7 +410,7 @@ function Results({ day, number, cells, rows, cols, region }: { day: string; numb
       />
       <YourRecord />
       <div className="stack">
-        <Leaderboard game="ring" region={region} day={day} payload={{ cells: cells.map((c) => c?.id ?? null), region }} format={ringBoardLabel} />
+        <Leaderboard game="ring" region={region} day={day} payload={{ cells: cells.map((c) => c?.id ?? null), hints, region }} format={ringBoardLabel} />
       </div>
       <MostPicked rows={rows} cols={cols} mine={cells} region={region} />
       <Poll />

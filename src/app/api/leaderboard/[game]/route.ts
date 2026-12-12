@@ -10,6 +10,7 @@ import { ensureCrowned, honors } from "@/lib/titles";
 import { flairs } from "@/lib/flair";
 import { promoterTitle, recruitCounts } from "@/lib/promoter";
 import { replay, wordleAnswer, wordleScore } from "@/lib/wordle";
+import { hintedRarity } from "@/lib/scoring";
 
 type Game = "five" | "ring" | "wordle";
 const GAMES: Game[] = ["five", "ring", "wordle"];
@@ -63,7 +64,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ game: s
   if (game === "five") {
     const answers: FiveAnswer[] = Array.isArray(body.answers) ? body.answers.slice(0, 5) : [];
     // a human can't read and tap in under a third of a second
-    score = scoreFive(await fiveCard(day), answers.map((a) => ({ choice: a?.choice ?? null, ms: Math.max(300, Number(a?.ms) || 0) }))).score;
+    score = scoreFive(await fiveCard(day), answers.map((a) => ({ choice: a?.choice ?? null, ms: Math.max(300, Number(a?.ms) || 0), fifty: a?.fifty === true }))).score;
   } else if (game === "wordle") {
     const guesses: number[] = Array.isArray(body.guesses) ? body.guesses.slice(0, 9).map(Number) : [];
     const { solvedIn, over, valid } = replay(guesses, await wordleAnswer(day));
@@ -72,6 +73,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ game: s
     score = wordleScore(solvedIn);
   } else {
     const cells: (number | null)[] = Array.isArray(body.cells) ? body.cells.slice(0, 9) : [];
+    // hints taken per square (bit mask, see hintedRarity); a hinted square costs rarity
+    const hints: number[] = Array.isArray(body.hints) ? body.hints.slice(0, 9).map((h: unknown) => Number(h) & 3) : [];
     const [grid, extra] = await Promise.all([ringCard(day, region), ringOverrides()]);
     const used = new Set<number>();
     let correct = 0;
@@ -87,7 +90,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ game: s
       correct++;
       const hash = picksKey(day, region);
       const [picks, total] = await Promise.all([store.get(hash, `${c}:${id}`), store.get(hash, `${c}:total`)]);
-      rarity += total ? Math.round((100 * picks) / total) : 100;
+      rarity += hintedRarity(total ? Math.round((100 * picks) / total) : 100, hints[c]);
     }
     score = correct * 1000 + (900 - rarity);
   }

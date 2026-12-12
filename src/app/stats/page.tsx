@@ -126,6 +126,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 <th>Leagues started</th>
                 <th>joins</th>
                 <th>Disputes</th>
+                <th>Hints</th>
               </tr>
             </thead>
             <tbody>
@@ -186,6 +187,12 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                     <td>{s["league:create"] ?? 0}</td>
                     <td>{s["league:join"] ?? 0}</td>
                     <td>{s["ring:dispute"] ?? 0}</td>
+                    <td>
+                      {(s["ring:hint_tag"] ?? 0) + (s["ring:hint_ref"] ?? 0) + (s["five:fifty"] ?? 0)}{" "}
+                      <span className="muted">
+                        tag {s["ring:hint_tag"] ?? 0} · ref {s["ring:hint_ref"] ?? 0} · 50/50 {s["five:fifty"] ?? 0}
+                      </span>
+                    </td>
                   </tr>
                 );
               })}
@@ -197,7 +204,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           began when each column was added; earlier days show zero. Taps = pressed Challenge a friend; shared = actually sent
           or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Story images = shared the 9:16 result image (phones only). Share arrivals = visits that came in
           through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
-          rejected Ring guesses players said were right.
+          rejected Ring guesses players said were right. Hints = main Ring Tag in and Ref&apos;s count, and the Five&apos;s 50/50.
         </p>
 
         <section id="disputes">

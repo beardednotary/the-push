@@ -47,6 +47,12 @@ export const STAT_EVENTS = [
   "remind:email_signup", // asked for the email reminder (confirmations are counted on the server as "remind:email")
   "league:create", // counted on the server when a friend league starts
   "league:join", // a player joined someone else's league (the owner's own join isn't counted)
+  // hints: Ring's Tag in (initials) and Ref's count, the Five's 50/50
+  "ring:hint_tag",
+  "ring:hint_ref",
+  "ringjp:hint_tag",
+  "ringjp:hint_ref",
+  "five:fifty",
 ] as const;
 // Also counted, but only by the server (not postable here): "ring:dispute", a player disputing a rejected Ring guess.
 export type StatEvent = (typeof STAT_EVENTS)[number];
