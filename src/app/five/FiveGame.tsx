@@ -94,7 +94,7 @@ export default function FiveGame({ day, number, questions }: { day: string; numb
         </Bug>
         <main className="wrap">
           <div className="headline">
-            <Plate tone="gold">Opening contest</Plate>
+            <Plate tone="gold">Mid-card</Plate>
             <h1 className="chrome" style={{ fontSize: "clamp(56px, 16vw, 92px)", marginTop: 14 }}>
               Five questions.
               <br />

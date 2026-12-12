@@ -241,9 +241,9 @@ export function Leaderboard({ game, region, day, payload, format }: { game: "fiv
 }
 
 const CARD: { id: "five" | "ring" | "wordle"; slot: string; title: string; body: string }[] = [
-  { id: "five", slot: "Opening contest", title: "Daily Five", body: "Five questions, fifteen seconds each. Fast and right scores big." },
+  { id: "wordle", slot: "Opening contest", title: "Wrestling Wordle", body: "One mystery wrestler, eight guesses. Every guess shows how close you are." },
+  { id: "five", slot: "Mid-card", title: "Daily Five", body: "Five questions, fifteen seconds each. Fast and right scores big." },
   { id: "ring", slot: "Main event", title: "Immaculate Ring", body: "Nine squares, nine guesses. Name a wrestler who fits both sides." },
-  { id: "wordle", slot: "Dark match", title: "Wrestling Wordle", body: "One mystery wrestler, eight guesses. Every guess shows how close you are." },
 ];
 
 /** Finished tonight, on this device: the finish moment leaves its mark (FinishMoment storageKey). */
@@ -260,7 +260,7 @@ function untilNextCard(): string {
 }
 
 /** After a game: the next one on tonight's card this player hasn't finished, in card order
- *  (Daily Five, Ring, Wordle). Once all three are done, the countdown to the next card. */
+ *  (Wordle, Daily Five, Ring). Once all three are done, the countdown to the next card. */
 export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | "wordle" | "ringjp" }) {
   const at = CARD.findIndex((g) => g.id === from); // -1 for the Japan grid: start from the top
   const order = [...CARD.slice(at + 1), ...CARD.slice(0, at + 1)].filter((g) => g.id !== from);
@@ -282,7 +282,7 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
       <div className="upnext">
         <Plate tone="gold">That&apos;s the whole card</Plate>
         <h2 className="chrome">Next card in {left ?? "…"}</h2>
-        <p>A new Daily Five, Ring and Wordle drop at midnight Eastern.</p>
+        <p>A new Wordle, Daily Five and Ring drop at midnight Eastern.</p>
         <Link className="cta ghost" href="/yesterday">
           <span>See how everyone did</span>
         </Link>

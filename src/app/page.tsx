@@ -40,8 +40,8 @@ export default function Home() {
             <br />
             One night.
           </h1>
-          <p>Daily wrestling games: a trivia quiz, a wrestling grid and Wrestling Wordle. A new card drops every night at midnight Eastern.</p>
-          <Link className="cta" href="/five">
+          <p>Daily wrestling games: Wrestling Wordle, a trivia quiz and a wrestling grid. A new card drops every night at midnight Eastern.</p>
+          <Link className="cta" href="/wordle">
             <span>Ring the bell</span>
           </Link>
         </div>
@@ -50,6 +50,17 @@ export default function Home() {
         <section className="segment">
           <div className="meta">
             <Plate tone="dark">Opening contest</Plate>
+          </div>
+          <h2 className="chrome">Wrestling Wordle</h2>
+          <p>One mystery wrestler, eight guesses. Every guess shows promotions, era, world titles and more. Fewer guesses ranks higher.</p>
+          <Link className="cta" href="/wordle">
+            <span>Ring the bell</span>
+          </Link>
+        </section>
+
+        <section className="segment">
+          <div className="meta">
+            <Plate tone="dark">Mid-card</Plate>
             <Plate tone="clock">2:00</Plate>
           </div>
           <h2 className="chrome">Daily Five</h2>
@@ -67,16 +78,6 @@ export default function Home() {
           <h2 className="chrome">Immaculate Ring</h2>
           <p>Nine squares, nine guesses. Name a wrestler who fits the row and the column. Rare picks rank higher.</p>
           <Link className="cta" href="/ring">
-            <span>Ring the bell</span>
-          </Link>
-        </section>
-        <section className="segment">
-          <div className="meta">
-            <Plate tone="dark">Dark match</Plate>
-          </div>
-          <h2 className="chrome">Wrestling Wordle</h2>
-          <p>One mystery wrestler, eight guesses. Every guess shows promotions, era, world titles and more. Fewer guesses ranks higher.</p>
-          <Link className="cta" href="/wordle">
             <span>Ring the bell</span>
           </Link>
         </section>

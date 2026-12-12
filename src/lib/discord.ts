@@ -27,7 +27,7 @@ async function champions(yesterday: string): Promise<string[]> {
 
 export async function dailyPost(today = todayKey()): Promise<string> {
   const yesterday = addDays(today, -1);
-  const lines = [`🔔 **Card No. ${puzzleNumber(today)} is live** · ${SITE}`, `🕵️ Dark match: guess tonight's mystery wrestler in Wrestling Wordle · <${SITE}/wordle>`];
+  const lines = [`🔔 **Card No. ${puzzleNumber(today)} is live** · ${SITE}`, `🕵️ Opening contest: guess tonight's mystery wrestler in Wrestling Wordle · <${SITE}/wordle>`];
   const champs = await champions(yesterday);
   if (champs.length) lines.push("", `**Last night's champions** (No. ${puzzleNumber(yesterday)})`, ...champs);
 
