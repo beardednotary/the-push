@@ -63,7 +63,7 @@ export default async function SharedResultPage({ params, searchParams }: { param
               </div>
               <div>
                 <div className="num score">{r.solvedIn ? `${r.solvedIn}/8` : "X/8"}</div>
-                <div className="sub">{r.solvedIn ? `Named the mystery wrestler in ${r.solvedIn}` : "Ran out of guesses"}</div>
+                <div className="sub">{r.solvedIn ? `Named the mystery wrestler in ${r.solvedIn}` : r.rows.length < 8 ? "Tapped out" : "Ran out of guesses"}</div>
               </div>
             </div>
           ) : (

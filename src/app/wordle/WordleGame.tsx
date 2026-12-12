@@ -14,6 +14,7 @@ import { ClueHeads, ClueRow, GUESSES, boardLabel, rowHits } from "./Clues";
 interface Saved {
   rows: Row[];
   answer: Row | null;
+  tapped?: boolean; // gave up before running out of guesses
 }
 interface Found {
   id: number;
@@ -41,6 +42,17 @@ export default function WordleGame({ day, number }: { day: string; number: numbe
     if (r.answer) track("wordle:finish");
     save({ rows: [...saved.rows, r.row], answer: r.answer ?? null });
     return null;
+  }
+
+  async function tapOut() {
+    const r = await fetch("/api/wordle/guess", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ guesses: saved.rows.map((r) => r.id), tapOut: true }),
+    }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!r?.answer) return;
+    track("wordle:finish");
+    save({ ...saved, answer: r.answer, tapped: true });
   }
 
   return (
@@ -74,7 +86,12 @@ export default function WordleGame({ day, number }: { day: string; number: numbe
             <li><b>World titles</b> counts WWE, World Heavyweight, Universal, WCW, ECW and AEW world titles held.</li>
           </ul>
         )}
-        {over && <Results day={day} number={number} rows={saved.rows} answer={saved.answer!} />}
+        {!over && saved.rows.length > 0 && (
+          <button className="cta ghost full" onClick={tapOut}>
+            <span>Tap out</span>
+          </button>
+        )}
+        {over && <Results day={day} number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} />}
       </main>
     </>
   );
@@ -142,10 +159,11 @@ function Search({ used, onGuess }: { used: number[]; onGuess: (hit: Found) => Pr
   );
 }
 
-function Results({ day, number, rows, answer }: { day: string; number: number; rows: Row[]; answer: Row }) {
+function Results({ day, number, rows, answer, tapped }: { day: string; number: number; rows: Row[]; answer: Row; tapped: boolean }) {
   const solvedIn = rows[rows.length - 1]?.id === answer.id ? rows.length : 0;
   const hits = rows.map((r) => rowHits(r).map((h) => h.toUpperCase() as ShareHit));
   const score = solvedIn ? `${solvedIn}/${GUESSES}` : `X/${GUESSES}`;
+  const missed = tapped ? "Tapped out" : "Out of guesses";
   const share = `THE PUSH · Wrestling Wordle No. ${number}\n${hits.map((r) => r.map((h) => HIT_EMOJI[h]).join("")).join("\n")}\n${score}`;
   const shareProps = {
     game: "wordle" as const,
@@ -159,7 +177,7 @@ function Results({ day, number, rows, answer }: { day: string; number: number; r
       <div className="final">
         <Plate tone="gold">Wrestling Wordle · Final</Plate>
         <div className="num score">{score}</div>
-        <div className="sub">{solvedIn ? `Got it in ${solvedIn}` : "Out of guesses"} · It was {answer.name}</div>
+        <div className="sub">{solvedIn ? `Got it in ${solvedIn}` : missed} · It was {answer.name}</div>
       </div>
       {!solvedIn && (
         <div className="wd-board wd-answer">
@@ -173,12 +191,12 @@ function Results({ day, number, rows, answer }: { day: string; number: number; r
         label={`Wrestling Wordle · No. ${number}`}
         score={solvedIn}
         of={GUESSES}
-        sub={solvedIn ? `It was ${answer.name}` : `Out of guesses · It was ${answer.name}`}
+        sub={solvedIn ? `It was ${answer.name}` : `${missed} · It was ${answer.name}`}
         share={shareProps}
       />
       <YourRecord />
       <div className="stack">
-        <Leaderboard game="wordle" day={day} payload={{ guesses: rows.map((r) => r.id) }} format={boardLabel} />
+        <Leaderboard game="wordle" day={day} payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} format={boardLabel} />
       </div>
       <Poll />
       <RemindMe />

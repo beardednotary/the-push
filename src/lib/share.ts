@@ -67,8 +67,8 @@ export function parseResult(game: string, n: string, code: string): SharedResult
     if (!m) return null;
     const rows = m[2].split(".").map((r) => r.split("") as Hit[]);
     const solvedIn = m[1] === "x" ? 0 : Number(m[1]);
-    // a win is the last row, all green; a miss is all eight rows
-    if (solvedIn ? solvedIn !== rows.length || rows[rows.length - 1].some((h) => h !== "G") : rows.length !== 8) return null;
+    // a win is the last row, all green; a miss is all eight rows, or fewer if they tapped out
+    if (solvedIn && (solvedIn !== rows.length || rows[rows.length - 1].some((h) => h !== "G"))) return null;
     return { game, number, solvedIn, rows };
   }
   return null;

@@ -67,7 +67,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ game: s
   } else if (game === "wordle") {
     const guesses: number[] = Array.isArray(body.guesses) ? body.guesses.slice(0, 9).map(Number) : [];
     const { solvedIn, over, valid } = replay(guesses, await wordleAnswer(day));
-    if (!valid || !over) return NextResponse.json({ error: "game not over" }, { status: 400 });
+    // a tap out ends the game early as a miss (score 0)
+    if (!valid || !(over || (body.tapOut === true && guesses.length))) return NextResponse.json({ error: "game not over" }, { status: 400 });
     score = wordleScore(solvedIn);
   } else {
     const cells: (number | null)[] = Array.isArray(body.cells) ? body.cells.slice(0, 9) : [];
