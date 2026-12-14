@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
 import { DayNav } from "@/components/Replay";
+import { PlayThisOne } from "@/components/Vault";
 import { datedDay, jsonLd, parseNumber, pastDay } from "@/lib/archive";
 import { puzzleNumber, todayKey } from "@/lib/day";
 import { pageMeta } from "@/lib/meta";
@@ -53,7 +54,8 @@ export default async function WordleAnswerPage({ params }: { params: Promise<Par
         <Plate tone="dark">Wordle · No. {n}</Plate>
       </Bug>
       <main className="wrap">
-        <div className="headline" style={{ marginTop: 40 }}>
+        <PlayThisOne game="wordle" n={n} />
+        <div className="headline" style={{ marginTop: 28 }}>
           <Plate tone="gold">
             Wrestling Wordle No. {n} · {datedDay(day)}
           </Plate>

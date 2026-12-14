@@ -306,17 +306,17 @@ export function Leaderboard({ game, region, day, payload, format }: { game: "fiv
   );
 }
 
-const CARD: { id: "five" | "ring" | "wordle"; slot: string; title: string; body: string }[] = [
+export const CARD: { id: "five" | "ring" | "wordle"; slot: string; title: string; body: string }[] = [
   { id: "wordle", slot: "Opening contest", title: "Wrestling Wordle", body: "One mystery wrestler, eight guesses. Every guess shows how close you are." },
   { id: "five", slot: "Mid-card", title: "Daily Five", body: "Five questions, fifteen seconds each. Fast and right scores big." },
   { id: "ring", slot: "Main event", title: "Immaculate Ring", body: "Nine squares, nine guesses. Name a wrestler who fits both sides." },
 ];
 
 /** Finished tonight, on this device: the finish moment leaves its mark (FinishMoment storageKey). */
-const finishedTonight = (game: string, day: string) => Boolean(safeGet(`push:moment:${game}:${day}`));
+export const finishedTonight = (game: string, day: string) => Boolean(safeGet(`push:moment:${game}:${day}`));
 
 /** Time until the next card, midnight Eastern: "7h 12m". */
-function untilNextCard(): string {
+export function untilNextCard(): string {
   const now = new Date();
   const et = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
   const next = new Date(et);

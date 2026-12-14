@@ -7,6 +7,7 @@ import { RemindMe } from "@/components/RemindMe";
 import { SignInNudge } from "@/components/account";
 import { YourRecord } from "@/components/record";
 import { FinishMoment } from "@/components/FinishMoment";
+import { ReplayNav, TonightCard, replayKey, type Replay } from "@/components/Vault";
 import { HIT_EMOJI, sharePath, wordleCode, type Hit as ShareHit } from "@/lib/share";
 import type { Row } from "@/lib/wordle";
 import { ClueHeads, ClueRow, GUESSES, boardLabel, rowHits } from "./Clues";
@@ -24,45 +25,52 @@ interface Found {
 
 const START: Saved = { rows: [], answer: null };
 
-export default function WordleGame({ day, number }: { day: string; number: number }) {
-  const [saved, save, loaded] = useSaved<Saved>(`push:wordle:${day}`, START);
-  if (!loaded) return <Bug />;
+export default function WordleGame({ day, number, replay }: { day: string; number: number; replay?: Replay }) {
+  // replays save apart from the live game, one key per puzzle, and post to their own endpoint
+  const [saved, save, loaded] = useSaved<Saved>(replay ? replayKey("wordle", number) : `push:wordle:${day}`, START);
+  const api = replay ? "/api/wordle/replay" : "/api/wordle/guess";
+  const start = replay ? "wordle:replay_start" : "wordle:start";
+  const finish = replay ? "wordle:replay_finish" : "wordle:finish";
+  if (!loaded) return <Bug live={!replay} />;
   const over = !!saved.answer;
   const left = GUESSES - saved.rows.length;
 
   async function guess(hit: Found): Promise<string | null> {
     const guesses = [...saved.rows.map((r) => r.id), hit.id];
-    const r = await fetch("/api/wordle/guess", {
+    const r = await fetch(api, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guesses }),
+      body: JSON.stringify({ guesses, n: replay ? number : undefined }),
     }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (!r?.row) return "That didn't go through. Try again.";
-    if (!saved.rows.length) track("wordle:start");
-    if (r.answer) track("wordle:finish");
+    if (!saved.rows.length) track(start);
+    if (r.answer) track(finish);
     save({ rows: [...saved.rows, r.row], answer: r.answer ?? null });
     return null;
   }
 
   async function tapOut() {
-    const r = await fetch("/api/wordle/guess", {
+    const r = await fetch(api, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guesses: saved.rows.map((r) => r.id), tapOut: true }),
+      body: JSON.stringify({ guesses: saved.rows.map((r) => r.id), tapOut: true, n: replay ? number : undefined }),
     }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (!r?.answer) return;
-    track("wordle:finish");
+    track(finish);
     save({ ...saved, answer: r.answer, tapped: true });
   }
 
   return (
     <>
-      <Bug>
-        <Plate tone="dark">Wordle · No. {number}</Plate>
+      <Bug live={!replay}>
+        {replay ? <Plate tone="tape">◀◀ Replay · No. {number}</Plate> : <Plate tone="dark">Wordle · No. {number}</Plate>}
       </Bug>
       <main className="wrap">
         <div className="wd-top">
-          <h1 className="chrome">Wrestling Wordle</h1>
+          <div>
+            <h1 className="chrome">Wrestling Wordle</h1>
+            {replay && <p className="aired">Aired {aired(day)}</p>}
+          </div>
           {!over && (
             <div className="corner">
               <span className="num">{left}</span>
@@ -86,12 +94,14 @@ export default function WordleGame({ day, number }: { day: string; number: numbe
             <li><b>World titles</b> counts WWE, World Heavyweight, Universal, WCW, ECW and AEW world titles held.</li>
           </ul>
         )}
+        {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
         {!over && saved.rows.length > 0 && (
           <button className="cta ghost full" onClick={tapOut}>
             <span>Tap out</span>
           </button>
         )}
-        {over && <Results day={day} number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} />}
+        {over && replay && <ReplayResults number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} replay={replay} />}
+        {over && !replay && <Results day={day} number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} />}
       </main>
     </>
   );
@@ -202,6 +212,33 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
       <RemindMe />
       <SignInNudge />
       <NextMatch day={day} from="wordle" />
+    </section>
+  );
+}
+
+const aired = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** A finished replay: the score, the answer, and straight back to tonight's card. No boards, no belts, no share. */
+function ReplayResults({ number, rows, answer, tapped, replay }: { number: number; rows: Row[]; answer: Row; tapped: boolean; replay: Replay }) {
+  const solvedIn = rows[rows.length - 1]?.id === answer.id ? rows.length : 0;
+  return (
+    <section>
+      <div className="final">
+        <Plate tone="gold">Replay · Final</Plate>
+        <div className="num score">{solvedIn ? `${solvedIn}/${GUESSES}` : `X/${GUESSES}`}</div>
+        <div className="sub">
+          {solvedIn ? `Got it in ${solvedIn}` : tapped ? "Tapped out" : "Out of guesses"} · It was {answer.name}
+        </div>
+      </div>
+      {!solvedIn && (
+        <div className="wd-board wd-answer">
+          <ClueHeads />
+          <ClueRow row={answer} label="The answer" />
+        </div>
+      )}
+      <TonightCard game="wordle" day={replay.today} number={replay.tonight} />
+      <ReplayNav game="wordle" n={number} first={replay.first} last={replay.tonight - 1} />
     </section>
   );
 }

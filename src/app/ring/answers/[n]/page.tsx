@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
 import { DayNav, RingBoard, RingKey } from "@/components/Replay";
+import { PlayThisOne } from "@/components/Vault";
 import { datedDay, jsonLd, parseNumber, pastDay, pastRing } from "@/lib/archive";
 import { puzzleNumber, todayKey } from "@/lib/day";
 import { pageMeta } from "@/lib/meta";
@@ -62,7 +63,8 @@ export default async function RingAnswersPage({ params }: { params: Promise<Para
         <Plate tone="dark">Ring · No. {n}</Plate>
       </Bug>
       <main className="wrap">
-        <div className="headline" style={{ marginTop: 40 }}>
+        <PlayThisOne game="ring" n={n} />
+        <div className="headline" style={{ marginTop: 28 }}>
           <Plate tone="gold">
             Immaculate Ring No. {n} · {datedDay(day)}
           </Plate>

@@ -53,6 +53,12 @@ export const STAT_EVENTS = [
   "ringjp:hint_tag",
   "ringjp:hint_ref",
   "five:fifty",
+  // replays of past cards (signed-in only); they count here and nowhere else: no streaks, boards, belts or players
+  "wordle:replay_start",
+  "wordle:replay_finish",
+  "ring:replay_start",
+  "ring:replay_finish",
+  "archive:signin_tap", // a signed-out player tapped a locked replay and went to sign in
 ] as const;
 // Also counted, but only by the server (not postable here): "ring:dispute", a player disputing a rejected Ring guess.
 export type StatEvent = (typeof STAT_EVENTS)[number];

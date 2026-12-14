@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bug, Plate } from "@/components/Chrome";
+import { PlayChip, PlayTheArchive } from "@/components/Vault";
 import { datedDay, jsonLd, pastDays } from "@/lib/archive";
 import { pageMeta } from "@/lib/meta";
 import { hadWordle } from "@/lib/wordle";
@@ -50,6 +51,7 @@ export default function ArchivePage() {
         <Link className="cta" href="/">
           <span>Tonight&apos;s card</span>
         </Link>
+        <PlayTheArchive cards={days.map((d) => ({ ...d, wordle: hadWordle(d.day) }))} />
 
         <div className="section-head" style={{ marginTop: 34 }}>
           <Plate tone="gold">Past cards</Plate>
@@ -65,6 +67,7 @@ export default function ArchivePage() {
                   <Link href={`/ring/answers/${d.n}`}>
                     <b>Immaculate Ring</b> No. {d.n} answers
                   </Link>
+                  <PlayChip game="ring" n={d.n} day={d.day} />
                   <Link href={`/five/answers/${d.n}`}>
                     <b>Daily Five</b> No. {d.n} answers
                   </Link>
@@ -73,6 +76,7 @@ export default function ArchivePage() {
                       <b>Wrestling Wordle</b> No. {d.n} answer
                     </Link>
                   )}
+                  {hadWordle(d.day) && <PlayChip game="wordle" n={d.n} day={d.day} />}
                 </span>
               </li>
             ))}

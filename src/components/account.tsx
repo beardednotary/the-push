@@ -34,7 +34,7 @@ function loadMe(): Promise<Me> {
   return pending;
 }
 
-function useMe() {
+export function useMe() {
   const [me, setMe] = useState<Me | null>(null);
   useEffect(() => {
     loadMe().then(setMe);

@@ -8,6 +8,7 @@ import { SignInNudge } from "@/components/account";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
+import { ReplayNav, TonightCard, replayKey, type Replay } from "@/components/Vault";
 import { HINT_AFTER_MISSES, REF_HINT, TAG_HINT, hintedRarity, ringBoardLabel } from "@/lib/scoring";
 import { RING_EMOJI, ringCode, ringMark, sharePath } from "@/lib/share";
 import { REGIONS, type Region } from "@/lib/regions";
@@ -43,13 +44,16 @@ interface Hit {
 
 const START: Saved = { cells: Array(9).fill(null), guesses: 9, done: false };
 
-export default function RingGame({ day, number, rows, cols, region }: { day: string; number: number; rows: Side[]; cols: Side[]; region?: Region }) {
-  const [saved, save, loaded] = useSaved<Saved>(region ? `push:ring:${region}:${day}` : `push:ring:${day}`, START);
-  const stat = region ? `ring${region}` : "ring";
+export default function RingGame({ day, number, rows, cols, region, replay }: { day: string; number: number; rows: Side[]; cols: Side[]; region?: Region; replay?: Replay }) {
+  // replays (main Ring only) save apart from the live game, one key per puzzle, and post to their own endpoint
+  const [saved, save, loaded] = useSaved<Saved>(replay ? replayKey("ring", number) : region ? `push:ring:${region}:${day}` : `push:ring:${day}`, START);
+  const stat = replay ? "ring:replay" : region ? `ring${region}` : "ring";
+  const start = replay ? "ring:replay_start" : `${stat}:start`;
+  const finish = replay ? "ring:replay_finish" : `${stat}:finish`;
   const [open, setOpen] = useState<number | null>(null);
   const [focus, setFocus] = useState<Side | null>(null);
 
-  if (!loaded) return <Bug />;
+  if (!loaded) return <Bug live={!replay} />;
   const filled = saved.cells.filter(Boolean).length;
   const over = saved.done || saved.guesses <= 0 || filled === 9;
 
@@ -63,22 +67,22 @@ export default function RingGame({ day, number, rows, cols, region }: { day: str
     if (!hit) misses[cell] += 1;
     const guesses = saved.guesses - 1;
     const next = { ...saved, cells, misses, guesses, done: guesses <= 0 || cells.every(Boolean) };
-    if (saved.guesses === 9) track(`${stat}:start`);
-    if (next.done) track(`${stat}:finish`);
+    if (saved.guesses === 9) track(start);
+    if (next.done) track(finish);
     save(next);
     if (hit || next.done) setOpen(null);
   }
 
   async function takeHint(cell: number, kind: "tag" | "ref") {
-    const r = await fetch("/api/ring/hint", {
+    const r = await fetch(replay ? "/api/ring/replay" : "/api/ring/hint", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ cell, kind, used, region }),
+      body: JSON.stringify(replay ? { n: number, cell, hint: kind, used } : { cell, kind, used, region }),
     })
       .then((r) => r.json())
       .catch(() => ({}));
     if (!r.text) return;
-    track(`${stat}:hint_${kind}`);
+    if (!replay) track(`${stat}:hint_${kind}`);
     const h = hints.slice();
     h[cell] |= kind === "tag" ? TAG_HINT : REF_HINT;
     save({ ...saved, hints: h, clues: { ...saved.clues, [cell]: { ...saved.clues?.[cell], [kind]: r.text } } });
@@ -86,11 +90,15 @@ export default function RingGame({ day, number, rows, cols, region }: { day: str
 
   return (
     <>
-    <Bug>
-      <Plate tone="dark">Ring{region ? ` · ${REGIONS[region].name}` : ""} · No. {number}</Plate>
+    <Bug live={!replay}>
+      {replay ? (
+        <Plate tone="tape">◀◀ Replay · No. {number}</Plate>
+      ) : (
+        <Plate tone="dark">Ring{region ? ` · ${REGIONS[region].name}` : ""} · No. {number}</Plate>
+      )}
     </Bug>
     <main className="wrap">
-      <Feeds region={region} />
+      {replay ? <p className="aired">Immaculate Ring · aired {aired(day)}</p> : <Feeds region={region} />}
       <div className="ring">
         <div className="corner">
           <span className="num">{saved.guesses}</span>
@@ -145,13 +153,15 @@ export default function RingGame({ day, number, rows, cols, region }: { day: str
         </>
       )}
 
+      {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
       {!over && (
-        <button className="cta ghost full" onClick={() => { track(`${stat}:finish`); save({ ...saved, done: true }); }}>
+        <button className="cta ghost full" onClick={() => { track(finish); save({ ...saved, done: true }); }}>
           <span>Tap out</span>
         </button>
       )}
 
-      {over && <Results day={day} number={number} cells={saved.cells} hints={hints} rows={rows} cols={cols} region={region} />}
+      {over && replay && <ReplayResults number={number} cells={saved.cells} hints={hints} replay={replay} />}
+      {over && !replay && <Results day={day} number={number} cells={saved.cells} hints={hints} rows={rows} cols={cols} region={region} />}
 
       {open !== null && !over && (
         <Picker
@@ -164,15 +174,15 @@ export default function RingGame({ day, number, rows, cols, region }: { day: str
           onHint={(kind) => takeHint(open, kind)}
           onClose={() => setOpen(null)}
           onGuess={async (hit) => {
-            const r = await fetch("/api/ring/guess", {
+            const r = await fetch(replay ? "/api/ring/replay" : "/api/ring/guess", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ cell: open, wrestlerId: hit.id, region }),
+              body: JSON.stringify(replay ? { n: number, cell: open, wrestlerId: hit.id } : { cell: open, wrestlerId: hit.id, region }),
             }).then((r) => r.json());
             record(open, r.correct ? { id: hit.id, name: r.name, rarity: r.rarity } : null);
             return r.correct as boolean;
           }}
-          onDispute={(hit) =>
+          onDispute={replay ? undefined : (hit) =>
             fetch("/api/ring/dispute", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -211,7 +221,7 @@ function Picker({
   onHint: (kind: "tag" | "ref") => Promise<void>;
   onClose: () => void;
   onGuess: (hit: Hit) => Promise<boolean>;
-  onDispute: (hit: Hit) => void;
+  onDispute?: (hit: Hit) => void; // not on replays: disputes are for tonight's grid
 }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -265,7 +275,7 @@ function Picker({
         <div className="miss" aria-live="polite">
           {miss}
         </div>
-        {missed && (
+        {missed && onDispute && (
           <p className="dispute">
             {told ? (
               "Thanks. We'll check it."
@@ -480,6 +490,26 @@ function MostPicked({ rows, cols, mine, region }: { rows: Side[]; cols: Side[]; 
           Full answer key for every square posts tomorrow on <a href="/yesterday" style={{ color: "var(--gold)" }}>Yesterday&apos;s card</a>.
         </p>
       )}
+    </section>
+  );
+}
+
+const aired = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** A finished replay: squares and rarity against that night's picks, then back to tonight's card. */
+function ReplayResults({ number, cells, hints, replay }: { number: number; cells: (Filled | null)[]; hints: number[]; replay: Replay }) {
+  const squares = cells.filter(Boolean).length;
+  const rarity = cells.map((c, i) => (c ? hintedRarity(c.rarity, hints[i]) : 100)).reduce((a, b) => a + b, 0);
+  return (
+    <section>
+      <div className="final">
+        <Plate tone="gold">Replay · Final</Plate>
+        <div className="num score">{squares}/9</div>
+        <div className="sub">Rarity {rarity} · against that night&apos;s picks</div>
+      </div>
+      <TonightCard game="ring" day={replay.today} number={replay.tonight} />
+      <ReplayNav game="ring" n={number} first={replay.first} last={replay.tonight - 1} />
     </section>
   );
 }

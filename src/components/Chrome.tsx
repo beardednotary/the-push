@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type Tone = "white" | "red" | "gold" | "dark" | "clock";
+type Tone = "white" | "red" | "gold" | "dark" | "clock" | "tape";
 
 export function Plate({ tone, children, className = "" }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
@@ -10,16 +10,18 @@ export function Plate({ tone, children, className = "" }: { tone: Tone; children
   );
 }
 
-/** Top-left score bug: logo, LIVE, and a context plate (issue number or clock). */
-export function Bug({ children }: { children?: React.ReactNode }) {
+/** Top-left score bug: logo, LIVE, and a context plate (issue number or clock). Replays of past cards drop LIVE. */
+export function Bug({ children, live = true }: { children?: React.ReactNode; live?: boolean }) {
   return (
     <header className="wrap bug">
       <Link href="/" aria-label="The Push home">
         <Plate tone="white">THE PUSH</Plate>
       </Link>
-      <Plate tone="red">
-        <i className="dot" aria-hidden /> Live
-      </Plate>
+      {live && (
+        <Plate tone="red">
+          <i className="dot" aria-hidden /> Live
+        </Plate>
+      )}
       {children}
     </header>
   );

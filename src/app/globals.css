@@ -416,6 +416,26 @@ a.gold, .muted a.gold { color: var(--gold); }
 .archive-list .links a:hover { color: var(--gold); }
 .archive-list .links b { color: var(--text); font-weight: 700; }
 
+/* ---------- the vault: replays of past cards ---------- */
+.plate.tape { background: var(--steel); color: #fff; }
+.reel { margin: 22px 0 6px; padding: 14px 16px; background: var(--plate-2); box-shadow: inset 4px 0 0 var(--gold); }
+.reel b { display: block; text-transform: uppercase; letter-spacing: 0.04em; }
+.reel p { margin: 2px 0 12px; color: var(--text-2); font-size: 15px; }
+.reel p.locked { color: var(--gold); margin-top: -6px; }
+.reel p.locked a { color: var(--gold); }
+.reel-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.reel .member { display: block; font-weight: 800; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.perks { list-style: none; padding: 0; margin: 14px 0 20px; color: var(--text-2); }
+.perks li { padding: 4px 0 4px 22px; position: relative; }
+.perks li::before { content: ""; position: absolute; left: 2px; top: 12px; width: 10px; height: 10px; background: var(--gold); transform: skewX(var(--skew)); }
+.archive-list .links a.chip { display: inline-flex; transform: skewX(var(--skew)); background: var(--gold); color: var(--ink); font-weight: 800; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 9px; text-decoration: none; margin-left: -8px; }
+.archive-list .links a.chip > span { transform: skewX(var(--unskew)); }
+.archive-list .links a.chip.lock { background: var(--plate); color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+.archive-list .links a.chip.done { background: var(--plate); color: var(--green); box-shadow: inset 0 0 0 1px var(--steel); }
+.archive-list .links a.chip:hover { background: #fff; color: var(--ink); }
+.aired { margin: 4px 0 0; color: var(--text-2); font-size: 15px; }
+.replay-note { margin: 14px 0; padding: 8px 12px; background: var(--plate-2); border-left: 3px solid var(--steel); color: var(--text-2); font-size: 15px; }
+
 /* ---------- poll of the night ---------- */
 .poll { margin: 30px 0; }
 .poll .q { font-weight: 700; font-size: 20px; margin: 6px 0 10px; }
