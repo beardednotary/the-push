@@ -22,8 +22,9 @@ function facets(text: string, link: string) {
 }
 
 export async function postBluesky({ force = false } = {}): Promise<{ posted: boolean; reason?: string; uri?: string }> {
-  const identifier = process.env.BLUESKY_HANDLE;
-  const password = process.env.BLUESKY_APP_PASSWORD;
+  // forgiving about how the handle was pasted: "@name.bsky.social", quotes, stray spaces
+  const identifier = process.env.BLUESKY_HANDLE?.trim().replace(/^["']|["']$/g, "").replace(/^@/, "").trim();
+  const password = process.env.BLUESKY_APP_PASSWORD?.trim().replace(/^["']|["']$/g, "").trim();
   if (!identifier || !password) return { posted: false, reason: "BLUESKY_HANDLE / BLUESKY_APP_PASSWORD not set" };
   if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return { posted: false, reason: "not production" };
   const today = todayKey();
@@ -35,7 +36,12 @@ export async function postBluesky({ force = false } = {}): Promise<{ posted: boo
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ identifier, password }),
   });
-  if (!session.ok) return { posted: false, reason: `sign-in failed: ${session.status}` };
+  if (!session.ok) {
+    // Bluesky's own words, e.g. "Invalid identifier or password"; never echoes the password
+    const why = await session.json().catch(() => ({}) as { error?: string; message?: string });
+    const shape = identifier.includes("@") ? "an email address" : identifier.includes(".") ? `the handle ${identifier}` : `"${identifier}" (no dot: use the full handle, e.g. name.bsky.social)`;
+    return { posted: false, reason: `sign-in failed: ${session.status} ${why.error ?? ""} ${why.message ?? ""}`.trim() + ` (signed in with ${shape})` };
+  }
   const { accessJwt, did } = (await session.json()) as { accessJwt: string; did: string };
   const auth = { Authorization: `Bearer ${accessJwt}` };
 
