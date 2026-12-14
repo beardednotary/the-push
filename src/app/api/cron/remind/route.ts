@@ -3,6 +3,7 @@ import { postBluesky } from "@/lib/bluesky";
 import { postDigest } from "@/lib/digest";
 import { postDaily } from "@/lib/discord";
 import { postFactCheck } from "@/lib/factcheck";
+import { postInstagram } from "@/lib/instagram";
 import { sendEmailReminders } from "@/lib/emailRemind";
 import { submitLastNight } from "@/lib/indexnow";
 import { sendReminders } from "@/lib/push";
@@ -23,11 +24,12 @@ export async function GET(req: Request) {
   const factcheck = await postFactCheck().catch((e) => ({ posted: false, reason: String(e) }));
   // and Ray's private numbers for yesterday, with alerts, to the same channel
   const digest = await postDigest().catch((e) => ({ posted: false, reason: String(e) }));
-  // and the morning social post, the Wordle, goes to Bluesky (the Five and Ring follow later; see /api/cron/social)
+  // and the morning social post, the Wordle, goes to Bluesky and Instagram (the Five and Ring follow later; see /api/cron/social)
   const bluesky = await postBluesky("wordle").catch((e) => ({ posted: false, reason: String(e) }));
+  const instagram = await postInstagram("wordle").catch((e) => ({ posted: false, reason: String(e) }));
   // and last night's answer pages go to Bing through IndexNow
   const indexnow = await submitLastNight().catch((e) => ({ submitted: false, reason: String(e) }));
   // and the morning email, for players who chose that over notifications
   const email = await sendEmailReminders({ force }).catch((e) => ({ error: String(e) }));
-  return NextResponse.json({ ...(await sendReminders({ force })), discord, factcheck, digest, bluesky, indexnow, email });
+  return NextResponse.json({ ...(await sendReminders({ force })), discord, factcheck, digest, bluesky, instagram, indexnow, email });
 }
