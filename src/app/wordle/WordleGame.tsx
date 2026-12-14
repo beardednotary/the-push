@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Leaderboard, NextMatch, ShareButton, track, useSaved } from "@/components/client";
+import { Leaderboard, NextMatch, ShareButton, playerId, track, useSaved } from "@/components/client";
+import { ChallengeResults, MakeYourOwn } from "@/components/challenge";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
@@ -25,13 +26,21 @@ interface Found {
 
 const START: Saved = { rows: [], answer: null };
 
-export default function WordleGame({ day, number, replay }: { day: string; number: number; replay?: Replay }) {
-  // replays save apart from the live game, one key per puzzle, and post to their own endpoint
-  const [saved, save, loaded] = useSaved<Saved>(replay ? replayKey("wordle", number) : `push:wordle:${day}`, START);
-  const api = replay ? "/api/wordle/replay" : "/api/wordle/guess";
-  const start = replay ? "wordle:replay_start" : "wordle:start";
-  const finish = replay ? "wordle:replay_finish" : "wordle:finish";
-  if (!loaded) return <Bug live={!replay} />;
+/** A player-made challenge: same game, their pick, its own results board. */
+export interface ChallengeGame {
+  code: string;
+  from: string; // the creator's ring name
+}
+
+export default function WordleGame({ day, number, replay, challenge }: { day: string; number: number; replay?: Replay; challenge?: ChallengeGame }) {
+  // replays and challenges save apart from the live game and post to their own endpoints
+  const key = challenge ? `push:challenge:${challenge.code}` : replay ? replayKey("wordle", number) : `push:wordle:${day}`;
+  const [saved, save, loaded] = useSaved<Saved>(key, START);
+  const api = challenge ? `/api/challenge/${challenge.code}/guess` : replay ? "/api/wordle/replay" : "/api/wordle/guess";
+  const start = challenge ? "challenge:start" : replay ? "wordle:replay_start" : "wordle:start";
+  const finish = challenge ? "challenge:finish" : replay ? "wordle:replay_finish" : "wordle:finish";
+  const live = !replay && !challenge;
+  if (!loaded) return <Bug live={live} />;
   const over = !!saved.answer;
   const left = GUESSES - saved.rows.length;
 
@@ -40,7 +49,7 @@ export default function WordleGame({ day, number, replay }: { day: string; numbe
     const r = await fetch(api, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guesses, n: replay ? number : undefined }),
+      body: JSON.stringify({ guesses, n: replay ? number : undefined, playerId: challenge ? playerId() : undefined }),
     }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (!r?.row) return "That didn't go through. Try again.";
     if (!saved.rows.length) track(start);
@@ -53,7 +62,7 @@ export default function WordleGame({ day, number, replay }: { day: string; numbe
     const r = await fetch(api, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guesses: saved.rows.map((r) => r.id), tapOut: true, n: replay ? number : undefined }),
+      body: JSON.stringify({ guesses: saved.rows.map((r) => r.id), tapOut: true, n: replay ? number : undefined, playerId: challenge ? playerId() : undefined }),
     }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (!r?.answer) return;
     track(finish);
@@ -62,13 +71,19 @@ export default function WordleGame({ day, number, replay }: { day: string; numbe
 
   return (
     <>
-      <Bug live={!replay}>
-        {replay ? <Plate tone="tape">◀◀ Replay · No. {number}</Plate> : <Plate tone="dark">Wordle · No. {number}</Plate>}
+      <Bug live={live}>
+        {challenge ? (
+          <Plate tone="gold">Challenge</Plate>
+        ) : replay ? (
+          <Plate tone="tape">◀◀ Replay · No. {number}</Plate>
+        ) : (
+          <Plate tone="dark">Wordle · No. {number}</Plate>
+        )}
       </Bug>
       <main className="wrap">
         <div className="wd-top">
           <div>
-            <h1 className="chrome">Wrestling Wordle</h1>
+            <h1 className="chrome">{challenge ? `${challenge.from}'s Wordle` : "Wrestling Wordle"}</h1>
             {replay && <p className="aired">Aired {aired(day)}</p>}
           </div>
           {!over && (
@@ -87,13 +102,14 @@ export default function WordleGame({ day, number, replay }: { day: string; numbe
         </div>
         {!over && (
           <ul className="rules">
-            <li><b>Name the mystery wrestler</b> in eight guesses. A new one every night.</li>
+            <li><b>Name the mystery wrestler</b> in eight guesses. {challenge ? `${challenge.from} picked this one.` : "A new one every night."}</li>
             <li><b>Green</b> is a match. <b>Gold</b> is close: some of the same promotions, or some of the same big wins.</li>
             <li><b>▲ Later / ▼ Earlier</b> on Era: the answer started in a later or earlier decade. <b>▲ More / ▼ Fewer</b> on World titles: the answer has more or fewer.</li>
             <li><b>Promotions</b> light up green where the answer worked too. <b>RR</b> won the Royal Rumble, <b>WM</b> main-evented WrestleMania, <b>AEW</b> main-evented an AEW pay-per-view.</li>
             <li><b>World titles</b> counts WWE, World Heavyweight, Universal, WCW, ECW and AEW world titles held.</li>
           </ul>
         )}
+        {!over && challenge && <p className="replay-note">A fan-made challenge: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
         {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
         {!over && saved.rows.length > 0 && (
           <button className="cta ghost full" onClick={tapOut}>
@@ -101,7 +117,8 @@ export default function WordleGame({ day, number, replay }: { day: string; numbe
           </button>
         )}
         {over && replay && <ReplayResults number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} replay={replay} />}
-        {over && !replay && <Results day={day} number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} />}
+        {over && challenge && <ChallengeResults challenge={challenge} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} />}
+        {over && live && <Results day={day} number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} />}
       </main>
     </>
   );
@@ -196,6 +213,7 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
         </div>
       )}
       <ShareButton {...shareProps} />
+      <MakeYourOwn />
       <FinishMoment
         storageKey={`push:moment:wordle:${day}`}
         label={`Wrestling Wordle · No. ${number}`}

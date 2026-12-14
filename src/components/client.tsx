@@ -82,7 +82,7 @@ export function shareUrl(path: string, medium: string, by?: string | null) {
 }
 
 /** Where share arrivals are counted: the game (or poll) that sent the link. */
-export const SHARE_MEDIUMS = ["five", "ring", "ringjp", "wordle", "poll"] as const;
+export const SHARE_MEDIUMS = ["five", "ring", "ringjp", "wordle", "poll", "challenge"] as const;
 
 /** The post-game challenge: sends the result plus a link whose preview is the player's score card,
  *  and on phones that can share images, the result as a 9:16 story image with the address on it. */

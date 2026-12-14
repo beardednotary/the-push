@@ -558,3 +558,14 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .game-about p { margin: 0 0 10px; max-width: 36em; font-size: 15px; }
 .game-about ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
 .game-about a { color: var(--gold); }
+
+/* custom Wordle challenges */
+.ch-taunt { font-family: var(--font-display), Impact, sans-serif; font-size: 24px; line-height: 1.25; margin: 10px 0 14px; padding: 10px 14px; background: var(--plate); box-shadow: inset 4px 0 0 var(--red); }
+.ch-step { font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; margin: 22px 0 8px; color: var(--text-2); }
+.ch-pick { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; background: var(--plate); box-shadow: inset 4px 0 0 var(--gold); }
+.ch-taunts { display: grid; gap: 6px; }
+.ch-taunts button { text-align: left; font: inherit; padding: 10px 12px; background: var(--plate); color: var(--text); border: 1px solid transparent; cursor: pointer; }
+.ch-taunts button.on { border-color: var(--gold); color: var(--gold); }
+.ch-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 14px; }
+.ch-stats div { background: var(--plate); padding: 10px; text-align: center; font-size: 13px; color: var(--text-2); }
+.ch-stats b { display: block; font-size: 26px; color: var(--gold); }

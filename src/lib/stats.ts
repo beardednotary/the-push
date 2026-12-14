@@ -59,6 +59,16 @@ export const STAT_EVENTS = [
   "ring:replay_start",
   "ring:replay_finish",
   "archive:signin_tap", // a signed-out player tapped a locked replay and went to sign in
+  // custom Wordle challenges (creating one is counted on the server as "challenge:create")
+  "challenge:make_tap", // tapped Make your own
+  "challenge:post_tap", // the creator tapped Post the challenge
+  "challenge:post",
+  "challenge:view", // opened a challenge link
+  "challenge:start",
+  "challenge:finish",
+  "challenge:share_tap", // a player shared their result back
+  "challenge:share",
+  "challenge:arrive",
 ] as const;
 // Also counted, but only by the server (not postable here): "ring:dispute", a player disputing a rejected Ring guess.
 export type StatEvent = (typeof STAT_EVENTS)[number];

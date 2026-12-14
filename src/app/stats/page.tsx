@@ -132,6 +132,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 <th>Disputes</th>
                 <th>Hints</th>
                 <th>Replays</th>
+                <th>Challenges made</th>
+                <th>played</th>
               </tr>
             </thead>
             <tbody>
@@ -144,7 +146,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 const promoGames = ["five", "ring", "ringjp", "wordle"];
                 const promos = promoGames.map((g) => [g, s[`${g}:promo`] ?? 0] as const).filter(([, n]) => n);
                 const promoTaps = promoGames.reduce((n, g) => n + (s[`${g}:promo_tap`] ?? 0), 0);
-                const arrivals = ["five", "ring", "ringjp", "wordle", "poll"].map((g) => [g, s[`${g}:arrive`] ?? 0] as const).filter(([, n]) => n);
+                const arrivals = ["five", "ring", "ringjp", "wordle", "poll", "challenge"].map((g) => [g, s[`${g}:arrive`] ?? 0] as const).filter(([, n]) => n);
                 return (
                   <tr key={d}>
                     <td>
@@ -218,6 +220,18 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                         {s["ring:replay_finish"] ?? 0} · sign-in taps {s["archive:signin_tap"] ?? 0}
                       </span>
                     </td>
+                    <td>
+                      {s["challenge:create"] ?? 0}{" "}
+                      <span className="muted">
+                        of {s["challenge:make_tap"] ?? 0} taps · posted {s["challenge:post"] ?? 0}
+                      </span>
+                    </td>
+                    <td>
+                      {s["challenge:finish"] ?? 0}{" "}
+                      <span className="muted">
+                        of {s["challenge:start"] ?? 0} started · {s["challenge:view"] ?? 0} views · shared back {s["challenge:share"] ?? 0}
+                      </span>
+                    </td>
                   </tr>
                 );
               })}
@@ -231,7 +245,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
           rejected Ring guesses players said were right. Hints = main Ring Tag in and Ref&apos;s count, and the Five&apos;s 50/50. Replays = past
           Wordles and Rings finished, of started (signed-in only; they count nowhere else), and sign-in taps = signed-out
-          players who tapped a locked replay.
+          players who tapped a locked replay. Challenges made = custom Wordles created, of taps on Make your own, and how many
+          creators posted the link. Played = challenge games finished, of started, with link views and results shared back.
         </p>
 
         <section id="social">
