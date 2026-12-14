@@ -121,6 +121,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 <th>finished</th>
                 <th>shared</th>
                 <th>Story images</th>
+                <th>Promos</th>
+                <th>Backstage pitch</th>
                 <th>Share arrivals</th>
                 <th>Reminders on</th>
                 <th>Leagues started</th>
@@ -136,6 +138,9 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 const wordle = s["wordle:start"] ?? 0;
                 const stories = ["five", "ring", "wordle"].reduce((n, g) => n + (s[`${g}:story`] ?? 0), 0);
                 const storyTaps = ["five", "ring", "wordle"].reduce((n, g) => n + (s[`${g}:story_tap`] ?? 0), 0);
+                const promoGames = ["five", "ring", "ringjp", "wordle"];
+                const promos = promoGames.map((g) => [g, s[`${g}:promo`] ?? 0] as const).filter(([, n]) => n);
+                const promoTaps = promoGames.reduce((n, g) => n + (s[`${g}:promo_tap`] ?? 0), 0);
                 const arrivals = ["five", "ring", "ringjp", "wordle", "poll"].map((g) => [g, s[`${g}:arrive`] ?? 0] as const).filter(([, n]) => n);
                 return (
                   <tr key={d}>
@@ -172,6 +177,16 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                       {stories} <span className="muted">of {storyTaps} taps</span>
                     </td>
                     <td>
+                      {promos.reduce((n, [, c]) => n + c, 0)} <span className="muted">of {promoTaps} share taps</span>
+                      {promos.length > 0 && <span className="muted"> · {promos.map(([g, c]) => `${g} ${c}`).join(" · ")}</span>}
+                    </td>
+                    <td>
+                      {s["backstage:show"] ?? 0}{" "}
+                      <span className="muted">
+                        · sign-in taps {s["backstage:signin"] ?? 0} {pct(s["backstage:signin"] ?? 0, s["backstage:show"] ?? 0)}
+                      </span>
+                    </td>
+                    <td>
                       {arrivals.reduce((n, [, c]) => n + c, 0)}{" "}
                       {arrivals.length > 0 && <span className="muted">{arrivals.map(([g, c]) => `${g} ${c}`).join(" · ")}</span>}
                     </td>
@@ -202,7 +217,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <p className="muted small">
           Players = unique devices that finished a game. Returning = of those, how many first played on an earlier day. Counts
           began when each column was added; earlier days show zero. Taps = pressed Challenge a friend; shared = actually sent
-          or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Story images = shared the 9:16 result image (phones only). Share arrivals = visits that came in
+          or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo. Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in. Share arrivals = visits that came in
           through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
           rejected Ring guesses players said were right. Hints = main Ring Tag in and Ref&apos;s count, and the Five&apos;s 50/50.
         </p>
