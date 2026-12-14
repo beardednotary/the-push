@@ -10,7 +10,7 @@ import { hadWordle, pastWordle } from "./wordle";
 
 const SITE = "https://playthepush.com";
 
-async function champions(yesterday: string): Promise<string[]> {
+export async function champions(yesterday: string): Promise<string[]> {
   await ensureCrowned();
   const lines: string[] = [];
   for (const belt of BELTS) {
