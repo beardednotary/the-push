@@ -23,8 +23,8 @@ export async function GET(req: Request) {
   const factcheck = await postFactCheck().catch((e) => ({ posted: false, reason: String(e) }));
   // and Ray's private numbers for yesterday, with alerts, to the same channel
   const digest = await postDigest().catch((e) => ({ posted: false, reason: String(e) }));
-  // and tonight's grid goes to Bluesky (X gets a post kit on /stats)
-  const bluesky = await postBluesky().catch((e) => ({ posted: false, reason: String(e) }));
+  // and the morning social post, the Wordle, goes to Bluesky (the Five and Ring follow later; see /api/cron/social)
+  const bluesky = await postBluesky("wordle").catch((e) => ({ posted: false, reason: String(e) }));
   // and last night's answer pages go to Bing through IndexNow
   const indexnow = await submitLastNight().catch((e) => ({ submitted: false, reason: String(e) }));
   // and the morning email, for players who chose that over notifications

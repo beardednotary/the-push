@@ -1,6 +1,6 @@
-// Posts the daily grid to Bluesky with an app password (BLUESKY_HANDLE, BLUESKY_APP_PASSWORD;
-// secrets, set in Vercel). Plain XRPC calls, no SDK. Once a day, after midnight Eastern's card.
-import { socialPost } from "./social";
+// Posts the daily social posts to Bluesky with an app password (BLUESKY_HANDLE, BLUESKY_APP_PASSWORD;
+// secrets, set in Vercel). Plain XRPC calls, no SDK. Each game once a day, at its own time (vercel.json).
+import { socialPost, type SocialGame } from "./social";
 import { store } from "./store";
 import { todayKey } from "./day";
 
@@ -21,16 +21,19 @@ function facets(text: string, link: string) {
   return out;
 }
 
-export async function postBluesky({ force = false } = {}): Promise<{ posted: boolean; reason?: string; uri?: string }> {
+// the Ring went first, under the plain key; it keeps it so a day never gets two Ring posts
+const postedKey = (game: SocialGame, day: string) => (game === "ring" ? `bluesky:posted:${day}` : `bluesky:posted:${game}:${day}`);
+
+export async function postBluesky(game: SocialGame, { force = false } = {}): Promise<{ posted: boolean; reason?: string; uri?: string }> {
   // forgiving about how the handle was pasted: "@name.bsky.social", quotes, stray spaces
   const identifier = process.env.BLUESKY_HANDLE?.trim().replace(/^["']|["']$/g, "").replace(/^@/, "").trim();
   const password = process.env.BLUESKY_APP_PASSWORD?.trim().replace(/^["']|["']$/g, "").trim();
   if (!identifier || !password) return { posted: false, reason: "BLUESKY_HANDLE / BLUESKY_APP_PASSWORD not set" };
   if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return { posted: false, reason: "not production" };
   const today = todayKey();
-  if (!force && !(await store.setOnce(`bluesky:posted:${today}`, "1"))) return { posted: false, reason: "already posted today" };
+  if (!force && !(await store.setOnce(postedKey(game, today), "1"))) return { posted: false, reason: "already posted today" };
 
-  const post = await socialPost(today);
+  const post = await socialPost(game, today);
   const session = await fetch(`${PDS}/com.atproto.server.createSession`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -46,7 +49,7 @@ export async function postBluesky({ force = false } = {}): Promise<{ posted: boo
   const auth = { Authorization: `Bearer ${accessJwt}` };
 
   const img = await fetch(post.image);
-  if (!img.ok) return { posted: false, reason: `grid image: ${img.status}` };
+  if (!img.ok) return { posted: false, reason: `image: ${img.status}` };
   const upload = await fetch(`${PDS}/com.atproto.repo.uploadBlob`, {
     method: "POST",
     headers: { ...auth, "Content-Type": "image/png" },

@@ -10,8 +10,10 @@ import { acceptFix, dismissFix, reviewFixes, syncRepoTags } from "@/lib/fixes";
 import { sheetHookOn } from "@/lib/sheet";
 import { pollFor, pollsLeft, writeIns } from "@/lib/polls";
 import { readStats } from "@/lib/stats";
-import { socialPost } from "@/lib/social";
+import { SOCIAL_LABEL, socialPosts, type SocialGame } from "@/lib/social";
 import { store } from "@/lib/store";
+
+const SOCIAL_TIME: Record<SocialGame, string> = { wordle: "9am", five: "1pm", ring: "7pm" };
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Stats · The Push", robots: { index: false, follow: false } };
@@ -50,7 +52,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     searchParams,
   ]);
   const flairNames = await store.names(Object.keys(given));
-  const social = await socialPost(today);
+  const social = await socialPosts(today);
   // the last week's write-in answers, for this page only (players see one Write-ins bar)
   const written = (await Promise.all(days.slice(0, 7).map(async (d) => ({ d, poll: await pollFor(d), answers: await writeIns(d) })))).filter((x) => x.poll && x.answers.length);
 
@@ -251,24 +253,32 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
         <section id="social">
           <div className="section-head">
-            <Plate tone="gold">Today&apos;s post</Plate>
+            <Plate tone="gold">Today&apos;s posts</Plate>
           </div>
           <p className="muted small">
-            Bluesky gets this automatically with the 9am cron. For X: tap Save image, then Post on X, and attach the image.
+            Bluesky gets these automatically: Wordle at 9am, Daily Five at 1pm, Ring at 7pm Eastern (8am, 12pm and 6pm
+            in summer). For X: tap Save image, then Post on X, and attach the image.
           </p>
-          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-start" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <a href={social.image} target="_blank" rel="noreferrer"><img src={social.image} alt={social.alt} width={220} height={220} /></a>
-            <pre style={{ flex: 1, minWidth: 240, whiteSpace: "pre-wrap", margin: 0, fontFamily: "inherit", fontSize: 15 }}>{social.xText}</pre>
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <a className="cta ghost" href={social.image} download={`the-push-ring-${social.number}.png`}>
-              <span>Save image</span>
-            </a>
-            <a className="cta gold" href={`https://x.com/intent/post?text=${encodeURIComponent(social.xText)}`} target="_blank" rel="noreferrer">
-              <span>Post on X</span>
-            </a>
-          </div>
+          {social.map((p) => (
+            <div key={p.game} style={{ marginTop: 18 }}>
+              <p className="caps">
+                {SOCIAL_LABEL[p.game]} · {SOCIAL_TIME[p.game]}
+              </p>
+              <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-start" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <a href={p.image} target="_blank" rel="noreferrer"><img src={p.image} alt={p.alt} width={220} height={220} /></a>
+                <pre style={{ flex: 1, minWidth: 240, whiteSpace: "pre-wrap", margin: 0, fontFamily: "inherit", fontSize: 15 }}>{p.xText}</pre>
+              </div>
+              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                <a className="cta ghost" href={p.image} download={`the-push-${p.game}-${p.number}.png`}>
+                  <span>Save image</span>
+                </a>
+                <a className="cta gold" href={`https://x.com/intent/post?text=${encodeURIComponent(p.xText)}`} target="_blank" rel="noreferrer">
+                  <span>Post on X</span>
+                </a>
+              </div>
+            </div>
+          ))}
         </section>
 
         <section id="disputes">
