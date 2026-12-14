@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { FLAIR, flairs, setFlair } from "@/lib/flair";
 import { auth } from "@/auth";
 import { isAdmin } from "@/lib/admin";
+import { postInstagram } from "@/lib/instagram";
 import { Bug, Plate } from "@/components/Chrome";
 import { addDays, puzzleNumber, todayKey } from "@/lib/day";
 import { disputeGroups, settleDispute, undoAccept } from "@/lib/disputes";
@@ -16,12 +17,13 @@ import { store } from "@/lib/store";
 const SOCIAL_TIME: Record<SocialGame, string> = { wordle: "9am", five: "1pm", ring: "7pm" };
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60; // the Instagram button waits for Instagram to fetch the image
 export const metadata: Metadata = { title: "Stats · The Push", robots: { index: false, follow: false } };
 
 // Only for emails listed in ADMIN_EMAILS. Everyone else gets a 404.
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "–");
 
-export default async function StatsPage({ searchParams }: { searchParams: Promise<{ flair?: string; fix?: string }> }) {
+export default async function StatsPage({ searchParams }: { searchParams: Promise<{ flair?: string; fix?: string; ig?: string }> }) {
   const session = await auth();
   if (!session?.user) notFound();
   if (!isAdmin(session.user.email)) {
@@ -43,7 +45,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
   const today = todayKey();
   const days = Array.from({ length: 14 }, (_, i) => addDays(today, -i)).filter((d) => puzzleNumber(d) >= 1);
-  const [rows, subs, given, disputes, fixes, { flair: flairResult, fix: fixResult }] = await Promise.all([
+  const [rows, subs, given, disputes, fixes, { flair: flairResult, fix: fixResult, ig: igResult }] = await Promise.all([
     Promise.all(days.map(async (d) => ({ d, s: await readStats(d) }))),
     store.allSubs(),
     flairs(),
@@ -71,6 +73,17 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     const key = String(form.get("key") ?? "");
     const msg = form.get("verdict") === "accept" ? await acceptFix(key) : (await dismissFix(key), "Dismissed");
     redirect(`/stats?fix=${encodeURIComponent(msg)}#fixes`);
+  }
+
+  // a manual Instagram post, to test the token or send one the cron missed (posts even if today's went out)
+  async function postIG(form: FormData) {
+    "use server";
+    const s = await auth();
+    if (!isAdmin(s?.user?.email)) notFound();
+    const game = String(form.get("game") ?? "") as SocialGame;
+    const r = await postInstagram(game, { force: true }).catch((e) => ({ posted: false, reason: String(e) }) as { posted: boolean; reason?: string });
+    const msg = r.posted ? `${SOCIAL_LABEL[game]}: posted to Instagram` : `${SOCIAL_LABEL[game]}: not posted. ${r.reason ?? ""}`;
+    redirect(`/stats?ig=${encodeURIComponent(msg)}#social`);
   }
 
   async function syncSheet() {
@@ -257,8 +270,13 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           </div>
           <p className="muted small">
             Bluesky gets these automatically: Wordle at 9am, Daily Five at 1pm, Ring at 7pm Eastern (8am, 12pm and 6pm
-            in summer). For X: tap Save image, then Post on X, and attach the image.
+            in summer), and so does Instagram. For X: tap Save image, then Post on X, and attach the image.
           </p>
+          {igResult && (
+            <p className="small" style={{ marginTop: 10 }}>
+              <b>{igResult}</b>
+            </p>
+          )}
           {social.map((p) => (
             <div key={p.game} style={{ marginTop: 18 }}>
               <p className="caps">
@@ -276,6 +294,12 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 <a className="cta gold" href={`https://x.com/intent/post?text=${encodeURIComponent(p.xText)}`} target="_blank" rel="noreferrer">
                   <span>Post on X</span>
                 </a>
+                <form action={postIG}>
+                  <input type="hidden" name="game" value={p.game} />
+                  <button className="cta ghost" type="submit">
+                    <span>Post to Instagram now</span>
+                  </button>
+                </form>
               </div>
             </div>
           ))}
