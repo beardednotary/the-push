@@ -10,7 +10,7 @@ import { hadWordle } from "@/lib/wordle";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta(
   "/archive",
-  "Every past card: Immaculate Ring and Daily Five answers · The Push",
+  "Wrestling Wordle, Ring and Daily Five answers · The Push",
   "The full archive of The Push: answers to every past Immaculate Ring wrestling grid and every Daily Five trivia card, one page per night.",
 );
 
@@ -45,8 +45,8 @@ export default function ArchivePage() {
           </h1>
         </div>
         <p className="muted">
-          Answers to every Immaculate Ring and Daily Five since the first bell. Tonight&apos;s card stays off the shelf
-          until midnight Eastern.
+          Every Wordle, Ring and Daily Five since the first bell. Tonight&apos;s card stays off the shelf until midnight
+          Eastern.
         </p>
         <Link className="cta" href="/">
           <span>Tonight&apos;s card</span>
