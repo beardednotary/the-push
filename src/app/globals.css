@@ -455,6 +455,8 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 /* ---------- grid guide ---------- */
 .names { list-style: none; padding: 0; margin: 12px 0; columns: 2 200px; column-gap: 8px; }
 .names li { break-inside: avoid; margin-bottom: 6px; padding: 7px 12px; background: var(--plate-2); box-shadow: inset 4px 0 0 var(--steel); font-weight: 700; }
+.wlink { color: inherit; text-decoration: underline; text-decoration-color: var(--steel); text-underline-offset: 3px; }
+.wlink:hover { color: var(--gold); text-decoration-color: var(--gold); }
 .names .aka { display: block; font-weight: 500; font-size: 13px; color: var(--text-2); }
 .pairlist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
 .pairlist a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--plate-2);

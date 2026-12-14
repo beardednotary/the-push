@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
+import { WrestlerLink } from "@/components/WrestlerLink";
 import { jsonLd } from "@/lib/archive";
 import { MIN_INDEXED, categoryHref, fromSlug, longName, pairHref, pairsWith, partner } from "@/lib/grid";
 import { pageMeta } from "@/lib/meta";
@@ -88,7 +89,9 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         <p className="muted small">{all.length > SHOWN ? `The ${SHOWN} best known.` : "Best known first."}</p>
         <ol className="names">
           {all.slice(0, SHOWN).map((w) => (
-            <li key={w.id}>{w.name}</li>
+            <li key={w.id}>
+              <WrestlerLink name={w.name} id={w.id} />
+            </li>
           ))}
         </ol>
         {all.length > SHOWN && <p className="muted small">And {all.length - SHOWN} more.</p>}

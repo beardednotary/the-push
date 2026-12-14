@@ -3,6 +3,7 @@ import { pastDays } from "@/lib/archive";
 import { categoryHref } from "@/lib/grid";
 import { allCriteria } from "@/lib/ring";
 import { hadWordle } from "@/lib/wordle";
+import { profileHref, stars } from "@/lib/wrestlers";
 
 const BASE = "https://playthepush.com";
 
@@ -25,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // budget goes further on the pages people search for (Search Console, Dec 2026: 1,542
   // "Discovered - currently not indexed", nearly all pair pages).
   const guide = allCriteria().map((c) => ({ url: `${BASE}${categoryHref(c)}`, changeFrequency: "monthly" as const, priority: 0.5 }));
+  // one profile per star; like the guide, they change only with a data import
+  const profiles = stars().map((w) => ({ url: `${BASE}${profileHref(w)}`, changeFrequency: "weekly" as const, priority: 0.5 }));
   return [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${BASE}/five`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
@@ -39,6 +42,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/polls`, lastModified: now, changeFrequency: "daily", priority: 0.6 },
     ...archive,
     ...guide,
+    { url: `${BASE}/wrestler`, changeFrequency: "weekly", priority: 0.6 },
+    ...profiles,
     { url: `${BASE}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
 }

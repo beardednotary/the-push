@@ -5,6 +5,7 @@ import type { Question } from "@/lib/five";
 import { pairHref } from "@/lib/grid";
 import type { CellPicks } from "@/lib/picks";
 import type { Grid } from "@/lib/ring";
+import { NameList } from "./WrestlerLink";
 
 const KEYS = ["A", "B", "C", "D"];
 
@@ -95,12 +96,12 @@ export function RingKey({ grid, picks }: { grid: Grid; picks: CellPicks[] }) {
               </h3>
               {p.top.length > 0 && (
                 <p>
-                  <b>Most picked:</b> {p.top.map((t) => `${t.name} (${t.pct}%)`).join(", ")}
+                  <b>Most picked:</b> <NameList names={p.top.map((t) => t.name)} after={(i) => ` (${p.top[i].pct}%)`} />
                 </p>
               )}
               {more.length > 0 && (
                 <p className={p.top.length ? "muted" : undefined}>
-                  <b>{p.top.length ? "Also right" : "Right answers"}:</b> {more.join(", ")}
+                  <b>{p.top.length ? "Also right" : "Right answers"}:</b> <NameList names={more} />
                 </p>
               )}
               <p className="muted small">

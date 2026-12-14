@@ -46,6 +46,13 @@ export default function GridGuide() {
         <Link className="cta" href="/ring">
           <span>Play tonight&apos;s Ring</span>
         </Link>
+        <p className="muted small" style={{ marginTop: 16 }}>
+          Looking up one name?{" "}
+          <Link className="gold" href="/wrestler">
+            Wrestler profiles
+          </Link>{" "}
+          list every category each star counts for.
+        </p>
 
         {GROUPS.filter(([g]) => byGroup.has(g)).map(([g, name]) => (
           <div key={g}>

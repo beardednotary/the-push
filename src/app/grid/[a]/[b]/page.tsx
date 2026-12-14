@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
+import { NameList, WrestlerLink } from "@/components/WrestlerLink";
 import { datedDay, jsonLd, ringHistory } from "@/lib/archive";
 import { ringOverrides } from "@/lib/disputes";
 import { MIN_INDEXED, categoryHref, fromSlug, longName, onTonight, ordered, pairHref, pairable, pairsWith, partner } from "@/lib/grid";
@@ -134,7 +135,7 @@ export default async function PairPage({ params }: { params: Promise<Params> }) 
             <ol className="names">
               {all.slice(0, SHOWN).map((w) => (
                 <li key={w.id}>
-                  {w.name}
+                  <WrestlerLink name={w.name} id={w.id} />
                   {w.aka[0] && <span className="aka">aka {w.aka.slice(0, 2).join(", ")}</span>}
                 </li>
               ))}
@@ -148,7 +149,7 @@ export default async function PairPage({ params }: { params: Promise<Params> }) 
                 </div>
                 <p className="muted">
                   The Ring scores rarer answers higher. Deeper cuts that fit:{" "}
-                  {rare.map((w) => w.name).join(", ")}.
+                  <NameList names={rare.map((w) => w.name)} />.
                 </p>
               </>
             )}

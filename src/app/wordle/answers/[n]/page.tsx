@@ -7,6 +7,7 @@ import { PlayThisOne } from "@/components/Vault";
 import { datedDay, jsonLd, parseNumber, pastDay } from "@/lib/archive";
 import { puzzleNumber, todayKey } from "@/lib/day";
 import { pageMeta } from "@/lib/meta";
+import { profileHref } from "@/lib/wrestlers";
 import { WORDLE_LAUNCH, clueRow, hadWordle, pastWordle, profileLines } from "@/lib/wordle";
 import { ClueHeads, ClueRow } from "../../Clues";
 
@@ -63,7 +64,18 @@ export default async function WordleAnswerPage({ params }: { params: Promise<Par
             {answer.name}.
           </h1>
         </div>
-        <p className="muted">The mystery wrestler for card No. {n}. Tonight&apos;s is already live.</p>
+        <p className="muted">
+          The mystery wrestler for card No. {n}. Tonight&apos;s is already live.
+          {profileHref(answer) && (
+            <>
+              {" "}
+              <Link className="gold" href={profileHref(answer)!}>
+                Every title and grid category {answer.name} counts for
+              </Link>
+              .
+            </>
+          )}
+        </p>
         <Link className="cta" href="/wordle">
           <span>Play today&apos;s Wordle</span>
         </Link>
