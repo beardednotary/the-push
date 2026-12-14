@@ -1,13 +1,16 @@
-// Posts the daily social posts to Instagram (@playthepush) through the Instagram API with Instagram Login.
-// INSTAGRAM_TOKEN (a secret, set in Vercel) is the 60-day token from the Meta app dashboard. Every few days
-// it's swapped for a fresh 60-day one, kept in Redis, so it never runs out; pasting a new token into Vercel
-// takes over from the stored one. Each game once a day, alongside its Bluesky post (vercel.json).
+// Posts the daily social posts to Instagram (@playthepush). Each game once a day, alongside its Bluesky post (vercel.json).
+// INSTAGRAM_TOKEN (a secret, set in Vercel) is the token from the Meta app dashboard. Two kinds:
+//   Unified login (INSTAGRAM_USER_ID also set, the account's ID from the dashboard): graph.facebook.com.
+//   Instagram login (no INSTAGRAM_USER_ID): graph.instagram.com, and the 60-day token is swapped every few
+//   days for a fresh one, kept in Redis, so it never runs out; pasting a new token into Vercel takes over.
 import { createHash } from "crypto";
 import { socialPost, SITE, TAGS, type SocialGame } from "./social";
 import { store } from "./store";
 import { todayKey } from "./day";
 
-const API = "https://graph.instagram.com/v22.0";
+const userId = () => process.env.INSTAGRAM_USER_ID?.trim().replace(/^["']|["']$/g, "").trim();
+const api = () => (userId() ? "https://graph.facebook.com/v22.0" : "https://graph.instagram.com/v22.0");
+const account = () => userId() || "me";
 const TOKEN_KEY = "instagram:token"; // hash: from (which Vercel token it grew from), token, refreshed (ms)
 const REFRESH_EVERY = 5 * 24 * 3600 * 1000;
 const EXTRA_TAGS = ["#wrestling", "#wrestlingwordle", "#wrestlingtrivia", "#WWERaw", "#AEWDynamite", "#njpw"];
@@ -18,6 +21,7 @@ const fingerprint = (t: string) => createHash("sha256").update(t).digest("hex").
 async function token(): Promise<string | null> {
   const base = process.env.INSTAGRAM_TOKEN?.trim().replace(/^["']|["']$/g, "").trim();
   if (!base) return null;
+  if (userId()) return base; // Unified login tokens aren't renewed this way
   const from = fingerprint(base);
   const saved = await store.hashGet(TOKEN_KEY).catch(() => ({}) as Record<string, string>);
   const fresh = saved?.from === from && saved.token;
@@ -57,17 +61,20 @@ export async function postInstagram(game: SocialGame, { force = false } = {}): P
   const image = `${SITE}/social/jpg/${game}/${post.number}`;
 
   // 1. a media container from the image URL (Instagram fetches the JPEG itself)
-  const made = await fetch(`${API}/me/media`, {
+  const made = await fetch(`${api()}/${account()}/media`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ image_url: image, caption: caption(post.text), access_token: access }),
   });
-  if (!made.ok) return { posted: false, reason: `media: ${await igError(made)}` };
+  if (!made.ok) {
+    const hint = userId() ? "" : " (a Unified login token also needs INSTAGRAM_USER_ID)";
+    return { posted: false, reason: `media: ${await igError(made)}${hint}` };
+  }
   const { id: container } = (await made.json()) as { id: string };
 
   // 2. wait for Instagram to finish fetching it (usually a second or two)
   for (let i = 0; i < 10; i++) {
-    const s = await fetch(`${API}/${container}?fields=status_code&access_token=${encodeURIComponent(access)}`);
+    const s = await fetch(`${api()}/${container}?fields=status_code&access_token=${encodeURIComponent(access)}`);
     const status = s.ok ? ((await s.json()) as { status_code?: string }).status_code : undefined;
     if (status === "FINISHED") break;
     if (status === "ERROR" || status === "EXPIRED") return { posted: false, reason: `media status: ${status}` };
@@ -75,7 +82,7 @@ export async function postInstagram(game: SocialGame, { force = false } = {}): P
   }
 
   // 3. publish it
-  const pub = await fetch(`${API}/me/media_publish`, {
+  const pub = await fetch(`${api()}/${account()}/media_publish`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ creation_id: container, access_token: access }),
