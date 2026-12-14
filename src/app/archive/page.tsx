@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta(
   "/archive",
   "Wrestling Wordle, Ring and Daily Five answers · The Push",
-  "The full archive of The Push: answers to every past Immaculate Ring wrestling grid and every Daily Five trivia card, one page per night.",
+  "Answers to every past Wrestling Wordle, Immaculate Ring and Daily Five on The Push, one page per night.",
 );
 
 const BASE = "https://playthepush.com";
