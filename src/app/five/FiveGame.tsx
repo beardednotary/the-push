@@ -8,6 +8,7 @@ import { SignInNudge } from "@/components/account";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
+import { TonightCurve } from "@/components/TonightCurve";
 import { SECONDS_PER_QUESTION, fiftyPoints, pointsFor } from "@/lib/scoring";
 import { MARK_EMOJI, fiveCode, sharePath, type Mark } from "@/lib/share";
 
@@ -251,6 +252,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
             Out of {max} · {right} of 5 right{untimed ? " · untimed" : ""}
           </div>
         </div>
+        {!untimed && <TonightCurve game="five" payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} />}
         <ShareButton {...shareProps} />
         {!untimed && <LeagueLink />}
         <FinishMoment

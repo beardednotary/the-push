@@ -8,6 +8,7 @@ import { RemindMe } from "@/components/RemindMe";
 import { SignInNudge } from "@/components/account";
 import { YourRecord } from "@/components/record";
 import { FinishMoment } from "@/components/FinishMoment";
+import { TonightCurve } from "@/components/TonightCurve";
 import { ReplayNav, TonightCard, replayKey, type Replay } from "@/components/Vault";
 import { HIT_EMOJI, sharePath, wordleCode, type Hit as ShareHit } from "@/lib/share";
 import type { Row } from "@/lib/wordle";
@@ -212,6 +213,7 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
           <ClueRow row={answer} label="The answer" />
         </div>
       )}
+      <TonightCurve game="wordle" payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} />
       <ShareButton {...shareProps} />
       <MakeYourOwn />
       <FinishMoment

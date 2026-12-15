@@ -8,6 +8,7 @@ import { SignInNudge } from "@/components/account";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
+import { TonightCurve } from "@/components/TonightCurve";
 import { ReplayNav, TonightCard, replayKey, type Replay } from "@/components/Vault";
 import { HINT_AFTER_MISSES, REF_HINT, TAG_HINT, hintedRarity, ringBoardLabel } from "@/lib/scoring";
 import { RING_EMOJI, ringCode, ringMark, sharePath } from "@/lib/share";
@@ -408,6 +409,7 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         <div className="num score">{squares}/9</div>
         <div className="sub">Rarity {rarity} · lower is rarer</div>
       </div>
+      <TonightCurve game="ring" region={region} payload={{ cells: cells.map((c) => c?.id ?? null), hints }} />
       <ShareButton {...shareProps} />
       {!region && <LeagueLink />}
       <FinishMoment
