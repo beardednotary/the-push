@@ -569,3 +569,25 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .ch-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 14px; }
 .ch-stats div { background: var(--plate); padding: 10px; text-align: center; font-size: 13px; color: var(--text-2); }
 .ch-stats b { display: block; font-size: 26px; color: var(--gold); }
+
+/* Tonight's crowd: a bar per score band, yours in gold. Square bars, no rounding (DESIGN.md). */
+.curve-line { font-size: 22px; margin: 6px 0 10px; }
+.curve-line b { font-family: var(--font-display); font-size: 34px; font-weight: 500; color: var(--gold); }
+.curve-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 140px; }
+.curve-bars .bar { display: grid; grid-template-rows: 18px 1fr 20px; height: 100%; text-align: center; }
+.curve-bars .fill { align-self: end; background: var(--steel); min-height: 2px; }
+.curve-bars .bar.mine .fill { background: var(--gold); }
+.curve-bars .n { font-size: 13px; color: var(--text-2); }
+.curve-bars .lb { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.curve-bars .bar.mine .lb, .curve-bars .bar.mine .n { color: var(--gold); font-weight: 700; }
+
+/* The Gauntlet: the round's question, and names as square plates (green named, red ended it, grey missed) */
+.gt-prompt { font-family: var(--font-display), Impact, sans-serif; font-size: 30px; line-height: 1.05; margin: 8px 0 14px; }
+.gt-prompt.small-prompt { font-size: 22px; margin: 6px 0 10px; }
+.gt-names { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.gt-names li { padding: 4px 10px; background: var(--plate-2); box-shadow: inset 4px 0 0 var(--steel); font-size: 16px; }
+.gt-names li.ok { box-shadow: inset 4px 0 0 var(--green); }
+.gt-names li.no { box-shadow: inset 4px 0 0 var(--red); }
+.gt-names li.missed { color: var(--text-2); }
+.gt-recap { margin: 10px 0 18px; }
+.gt-recap .muted { margin: 8px 0 0; }

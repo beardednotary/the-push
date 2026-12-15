@@ -82,11 +82,11 @@ export function shareUrl(path: string, medium: string, by?: string | null) {
 }
 
 /** Where share arrivals are counted: the game (or poll) that sent the link. */
-export const SHARE_MEDIUMS = ["five", "ring", "ringjp", "wordle", "poll", "challenge"] as const;
+export const SHARE_MEDIUMS = ["five", "ring", "ringjp", "wordle", "gauntlet", "poll", "challenge"] as const;
 
 /** The post-game challenge: sends the result plus a link whose preview is the player's score card,
  *  and on phones that can share images, the result as a 9:16 story image with the address on it. */
-export function ShareButton({ text, path, game, teaser, dare, promo = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string; promo?: boolean }) {
+export function ShareButton({ text, path, game, teaser, dare, promo = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | "gauntlet" | `ring${Region}`; teaser: string; dare: string; promo?: boolean }) {
   const [copied, setCopied] = useState(false);
   const [by, setBy] = useState<string | null>(null);
   const [story, setStory] = useState<File | null>(null);
@@ -227,7 +227,7 @@ interface Row {
   promoter?: string | null; // earned by bringing in new players
 }
 
-export function Leaderboard({ game, region, day, payload, format }: { game: "five" | "ring" | "wordle"; region?: string; day: string; payload: object; format: (score: number) => string }) {
+export function Leaderboard({ game, region, day, payload, format }: { game: "five" | "ring" | "wordle" | "gauntlet"; region?: string; day: string; payload: object; format: (score: number) => string }) {
   const board = region ? `${game}:${region}` : game;
   const [name, setName] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -277,7 +277,7 @@ export function Leaderboard({ game, region, day, payload, format }: { game: "fiv
       )}
       {rows && rows.length === 0 && <p className="muted">Nobody on the board yet. Be first.</p>}
       <p className="muted small">
-        {region || game === "wordle" ? (
+        {region || game === "wordle" || game === "gauntlet" ? (
           <>This board is just for bragging rights: no belt is on the line.</>
         ) : (
           <>
@@ -327,8 +327,8 @@ export function untilNextCard(): string {
 
 /** After a game: the next one on tonight's card this player hasn't finished, in card order
  *  (Wordle, Daily Five, Ring). Once all three are done, the countdown to the next card. */
-export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | "wordle" | "ringjp" }) {
-  const at = CARD.findIndex((g) => g.id === from); // -1 for the Japan grid: start from the top
+export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | "wordle" | "ringjp" | "gauntlet" }) {
+  const at = CARD.findIndex((g) => g.id === from); // -1 for the Japan grid and the Gauntlet: start from the top
   const order = [...CARD.slice(at + 1), ...CARD.slice(0, at + 1)].filter((g) => g.id !== from);
   const [next, setNext] = useState<(typeof CARD)[number] | null | undefined>(order[0]);
   const [left, setLeft] = useState<string | null>(null);

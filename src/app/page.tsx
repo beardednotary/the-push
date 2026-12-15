@@ -81,6 +81,18 @@ export default function Home() {
             <span>Ring the bell</span>
           </Link>
         </section>
+
+        <section className="segment">
+          <div className="meta">
+            <Plate tone="dark">Bonus match</Plate>
+            <Plate tone="clock">3:00</Plate>
+          </div>
+          <h2 className="chrome">The Gauntlet</h2>
+          <p>Three categories, sixty seconds each. Name every wrestler who fits. One wrong name ends the round.</p>
+          <Link className="cta" href="/gauntlet">
+            <span>Ring the bell</span>
+          </Link>
+        </section>
         <Poll />
         <section className="segment">
           <div className="meta">

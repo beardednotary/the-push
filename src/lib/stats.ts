@@ -20,6 +20,11 @@ export const STAT_EVENTS = [
   "wordle:finish",
   "wordle:share",
   "wordle:share_tap",
+  "gauntlet:start", // the name-them-all list game
+  "gauntlet:finish",
+  "gauntlet:share",
+  "gauntlet:share_tap",
+  "gauntlet:arrive",
   "five:story", // shared the 9:16 story image
   "five:story_tap",
   "ring:story",
@@ -53,7 +58,7 @@ export const STAT_EVENTS = [
   "ringjp:hint_tag",
   "ringjp:hint_ref",
   "five:fifty",
-  // replays of past cards (signed-in only); they count here and nowhere else: no streaks, boards, belts or players
+  // replays of past cards (the last two nights for everyone, older ones signed-in only); they count here and nowhere else: no streaks, boards, belts or players
   "wordle:replay_start",
   "wordle:replay_finish",
   "ring:replay_start",
