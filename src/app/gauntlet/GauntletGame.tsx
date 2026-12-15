@@ -257,6 +257,7 @@ function Results({ day, number, rounds, saved }: { day: string; number: number; 
       </div>
       <TonightCurve game="gauntlet" payload={{ rounds: ids }} onCurve={() => setRecorded(true)} />
       <ShareButton {...shareProps} />
+      <NextMatch day={day} from="gauntlet" />
       <FinishMoment storageKey={`push:moment:gauntlet:${day}`} label={`The Gauntlet · No. ${number}`} score={score} sub={`${names} named · ${cleared} of ${ROUNDS} cleared`} share={shareProps} />
       {rounds.map((r, i) => {
         const picks = saved.picks[i] ?? [];
@@ -294,7 +295,6 @@ function Results({ day, number, rounds, saved }: { day: string; number: number; 
       <div className="stack">
         <Leaderboard game="gauntlet" day={day} payload={{ rounds: ids }} format={(s) => String(s)} />
       </div>
-      <NextMatch day={day} from="gauntlet" />
     </section>
   );
 }

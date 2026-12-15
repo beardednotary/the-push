@@ -86,7 +86,7 @@ export const SHARE_MEDIUMS = ["five", "ring", "ringjp", "wordle", "gauntlet", "p
 
 /** The post-game challenge: sends the result plus a link whose preview is the player's score card,
  *  and on phones that can share images, the result as a 9:16 story image with the address on it. */
-export function ShareButton({ text, path, game, teaser, dare, promo = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | "gauntlet" | `ring${Region}`; teaser: string; dare: string; promo?: boolean }) {
+export function ShareButton({ text, path, game, teaser, dare, promo = false }: { text: string; path: string; game: "five" | "ring" | "wordle" | "gauntlet" | `ring${Region}`; teaser: string; dare: string; promo?: boolean }) {
   const [copied, setCopied] = useState(false);
   const [by, setBy] = useState<string | null>(null);
   const [story, setStory] = useState<File | null>(null);
@@ -346,7 +346,6 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
   if (next === null) {
     return (
       <>
-      <Backstage day={day} />
       <div className="upnext">
         <Plate tone="gold">That&apos;s the whole card</Plate>
         <h2 className="chrome">Next card in {left ?? "…"}</h2>
@@ -361,7 +360,6 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
   const copy = next ?? order[0];
   return (
     <>
-    <Backstage day={day} />
     <div className="upnext">
       <Plate tone="gold">Up next · {copy.slot}</Plate>
       <h2 className="chrome">{copy.title}</h2>
@@ -374,11 +372,11 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
   );
 }
 
-/** Between matches: a sign-in pitch, only for players with something riding on it. A badge
- *  earned from an accepted dispute waits to be claimed, or a streak of 3+ lives on this phone
- *  only. "Later" hides it for the rest of the night. */
-function Backstage({ day }: { day: string }) {
-  const [pitch, setPitch] = useState<{ kind: "badge"; flair: string } | { kind: "streak"; streak: number; rank: string } | null>(null);
+/** The one sign-in pitch after a game. With something riding on it (a badge earned from an
+ *  accepted dispute waits to be claimed, or a streak of 3+ lives on this phone only) it gets the
+ *  full Backstage segment; otherwise the plain `fallback` line. "Later" hides it for the night. */
+export function Backstage({ day, fallback = null }: { day: string; fallback?: React.ReactNode }) {
+  const [pitch, setPitch] = useState<{ kind: "badge"; flair: string } | { kind: "streak"; streak: number; rank: string } | "none" | null>(null);
   const key = `push:backstage:${day}`;
   useEffect(() => {
     if (safeGet(key)) return;
@@ -387,7 +385,7 @@ function Backstage({ day }: { day: string }) {
       .then((d) => {
         if (d.signedIn) return;
         const p = d.flair ? { kind: "badge" as const, flair: d.flair } : d.career?.streak >= 3 ? { kind: "streak" as const, streak: d.career.streak, rank: d.career.rank } : null;
-        if (!p) return;
+        if (!p) return setPitch("none");
         setPitch(p);
         if (!safeGet(`${key}:seen`)) {
           safeSet(`${key}:seen`, "1");
@@ -396,6 +394,7 @@ function Backstage({ day }: { day: string }) {
       })
       .catch(() => {});
   }, [key]);
+  if (pitch === "none") return <>{fallback}</>;
   if (!pitch) return null;
   const later = () => {
     safeSet(key, "1");

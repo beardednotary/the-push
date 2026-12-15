@@ -4,7 +4,7 @@ import { Leaderboard, NextMatch, ShareButton, notTracked, track, useSaved } from
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
-import { SignInNudge } from "@/components/account";
+import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
@@ -254,7 +254,6 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
         </div>
         {!untimed && <TonightCurve game="five" payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} />}
         <ShareButton {...shareProps} />
-        {!untimed && <LeagueLink />}
         <FinishMoment
           storageKey={`push:moment:five:${day}`}
           label={`Daily Five · No. ${number}`}
@@ -282,7 +281,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
             );
           })}
         </ol>
-        <YourRecord />
+        <NextMatch day={day} from="five" />
         <div className="stack">
           {untimed ? (
             <p className="muted">Untimed games aren&apos;t ranked. Ring the bell tomorrow to race the clock for the leaderboard.</p>
@@ -290,10 +289,11 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
             <Leaderboard game="five" day={day} payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} format={(s) => String(s)} />
           )}
         </div>
-        <Poll />
+        <YourRecord />
+        {!untimed && <LeagueLink />}
         <RemindMe />
-        <SignInNudge />
-        <NextMatch day={day} from="five" />
+        <SignInPitch day={day} />
+        <Poll />
       </main>
     </>
   );

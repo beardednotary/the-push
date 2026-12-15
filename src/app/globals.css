@@ -591,3 +591,23 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .gt-names li.missed { color: var(--text-2); }
 .gt-recap { margin: 10px 0 18px; }
 .gt-recap .muted { margin: 8px 0 0; }
+
+/* Homepage: a compact top, then tonight's card as a checklist. Square rows, gold for what's next. */
+.hero.compact { min-height: 0; padding-top: 84px; }
+.hero.compact .hero-copy { padding-bottom: 18px; }
+.hero.compact .hero-copy .chrome { font-size: clamp(44px, 11vw, 76px); margin: 10px 0 6px; }
+.hero.compact .hero-copy p { margin: 0; }
+.tonight { margin: 18px 0 30px; }
+.tonight-list { list-style: none; padding: 0; margin: 10px 0 14px; display: grid; gap: 4px; }
+.tonight-list a { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px 10px 0; background: var(--plate-2); color: var(--text); text-decoration: none; box-shadow: inset 4px 0 0 var(--steel); }
+.tonight-list .next a { box-shadow: inset 4px 0 0 var(--gold); }
+.tonight-list .done a { box-shadow: inset 4px 0 0 var(--steel); }
+.tonight-list .tick { justify-self: center; font-family: var(--font-display), Impact, sans-serif; font-size: 24px; color: var(--gold); }
+.tonight-list .what { display: grid; line-height: 1.15; }
+.tonight-list .what small { color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; font-weight: 700; }
+.tonight-list .what b { font-family: var(--font-display), Impact, sans-serif; font-size: 28px; font-weight: 500; }
+.tonight-list .what span { color: var(--text-2); font-size: 15px; }
+.tonight-list .time { font-family: var(--font-display), Impact, sans-serif; font-size: 20px; color: var(--text-2); }
+.tonight-list .done .time { color: var(--gold); }
+.tonight-list .done .what b { color: var(--text-2); }
+.tonight-done { font-size: 20px; margin: 0; }

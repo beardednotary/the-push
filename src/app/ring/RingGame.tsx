@@ -4,7 +4,7 @@ import { Leaderboard, NextMatch, ShareButton, playerId, track, useSaved } from "
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
-import { SignInNudge } from "@/components/account";
+import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
@@ -411,7 +411,6 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
       </div>
       <TonightCurve game="ring" region={region} payload={{ cells: cells.map((c) => c?.id ?? null), hints }} />
       <ShareButton {...shareProps} />
-      {!region && <LeagueLink />}
       <FinishMoment
         storageKey={`push:moment:ring${region ?? ""}:${day}`}
         label={`${title} · No. ${number}`}
@@ -420,15 +419,16 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         sub={squares === 9 ? `Immaculate · Rarity ${rarity}` : `Rarity ${rarity} · lower is rarer`}
         share={shareProps}
       />
-      <YourRecord />
+      <NextMatch day={day} from={region ? "ringjp" : "ring"} />
       <div className="stack">
         <Leaderboard game="ring" region={region} day={day} payload={{ cells: cells.map((c) => c?.id ?? null), hints, region }} format={ringBoardLabel} />
       </div>
       <MostPicked rows={rows} cols={cols} mine={cells} region={region} />
-      <Poll />
+      <YourRecord />
+      {!region && <LeagueLink />}
       <RemindMe />
-      <SignInNudge />
-      <NextMatch day={day} from={region ? "ringjp" : "ring"} />
+      <SignInPitch day={day} />
+      <Poll />
     </section>
   );
 }

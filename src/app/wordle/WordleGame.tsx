@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Leaderboard, NextMatch, ShareButton, playerId, track, useSaved } from "@/components/client";
-import { ChallengeResults, MakeYourOwn } from "@/components/challenge";
+import { ChallengeResults } from "@/components/challenge";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
-import { SignInNudge } from "@/components/account";
+import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
 import { FinishMoment } from "@/components/FinishMoment";
 import { TonightCurve } from "@/components/TonightCurve";
@@ -215,7 +215,6 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
       )}
       <TonightCurve game="wordle" payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} />
       <ShareButton {...shareProps} />
-      <MakeYourOwn />
       <FinishMoment
         storageKey={`push:moment:wordle:${day}`}
         label={`Wrestling Wordle · No. ${number}`}
@@ -224,14 +223,14 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
         sub={solvedIn ? `It was ${answer.name}` : `${missed} · It was ${answer.name}`}
         share={shareProps}
       />
-      <YourRecord />
+      <NextMatch day={day} from="wordle" />
       <div className="stack">
         <Leaderboard game="wordle" day={day} payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} format={boardLabel} />
       </div>
-      <Poll />
+      <YourRecord />
       <RemindMe />
-      <SignInNudge />
-      <NextMatch day={day} from="wordle" />
+      <SignInPitch day={day} />
+      <Poll />
     </section>
   );
 }
