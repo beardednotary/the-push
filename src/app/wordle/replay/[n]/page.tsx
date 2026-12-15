@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function WordleReplayPage({ params }: { params: Promise<Params> }) {
   const { n, day } = load((await params).n);
   const today = todayKey();
-  if (!(await canReplay())) {
+  if (!(await canReplay(n))) {
     return (
       <>
         <Bug live={false}>

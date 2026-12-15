@@ -6,15 +6,15 @@ import { canReplay, replayDay } from "@/lib/replay";
 import { cellHint, checkGuess } from "@/lib/ring";
 import { store } from "@/lib/store";
 
-// A past Ring, replayed. Signed-in only.
+// A past Ring, replayed. The last two nights are open to all, older ones signed-in only.
 // POST {n, cell, wrestlerId}: check a guess against that night's grid. Rarity is read from that
 //   night's pick counts and never added to, so replays don't move Most picked or the answer key.
 // POST {n, cell, hint: "tag" | "ref", used}: a hint for that square, as /api/ring/hint.
 export async function POST(req: Request) {
-  if (!(await canReplay())) return NextResponse.json({ error: "sign in" }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const past = replayDay(body.n);
   if (!past) return NextResponse.json({ error: "no such card" }, { status: 404 });
+  if (!(await canReplay(past.n))) return NextResponse.json({ error: "sign in" }, { status: 401 });
   const grid = await pastRing(past.day);
   const cell = Number(body.cell);
   const overrides = await ringOverrides();

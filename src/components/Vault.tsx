@@ -1,13 +1,14 @@
 "use client";
 // Replays of past cards ("the vault"): the entry points on answer pages and /archive, the
 // sign-in pitch for signed-out players, and the push back to tonight's card after a replay.
-// Playing a past card needs an account; reading its answers never does.
+// The last two nights are free for everyone; older cards need an account. Reading answers never does.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Plate } from "./Chrome";
 import { CARD, finishedTonight, safeGet, track, untilNextCard } from "./client";
 import { useMe } from "./account";
 import { signInHref } from "@/lib/redirect";
+import { FREE_REPLAYS, freeReplay } from "@/lib/day";
 
 type Game = "wordle" | "ring";
 const TITLE: Record<Game, string> = { wordle: "Wrestling Wordle", ring: "Immaculate Ring" };
@@ -22,15 +23,21 @@ export interface Replay {
 export const replayPath = (game: Game, n: number) => `/${game}/replay/${n}`;
 export const replayKey = (game: Game, n: number) => `push:replay:${game}:${n}`;
 
-/** Locked while signed out (sign-in is set up and there's no account): the link goes to sign-in first. */
-function useLocked(): boolean {
+/** Signed out while sign-in is set up. */
+function useSignedOut(): boolean {
   const me = useMe();
   return Boolean(me?.enabled && !me.user);
 }
 
+/** Locked while signed out, unless it's one of the last two nights (free for everyone): the link goes to sign-in first. */
+function useLocked(n?: number): boolean {
+  const out = useSignedOut();
+  return out && !(n !== undefined && freeReplay(n));
+}
+
 /** A replay link, or the sign-in page (coming back to the replay) while signed out. */
 function ReplayLink({ game, n, className, children }: { game: Game; n: number; className?: string; children: React.ReactNode }) {
-  const locked = useLocked();
+  const locked = useLocked(n);
   const path = replayPath(game, n);
   return (
     <Link className={className} href={locked ? signInHref(path) : path} onClick={locked ? () => track("archive:signin_tap") : undefined} rel="nofollow">
@@ -41,7 +48,8 @@ function ReplayLink({ game, n, className, children }: { game: Game; n: number; c
 
 /** Top of a past answer page: play it blind before reading on. */
 export function PlayThisOne({ game, n }: { game: Game; n: number }) {
-  const locked = useLocked();
+  const locked = useLocked(n);
+  const freeNow = useSignedOut() && !locked;
   return (
     <div className="reel">
       {locked && <span className="member">🔒 Members&apos; perk</span>}
@@ -49,7 +57,9 @@ export function PlayThisOne({ game, n }: { game: Game; n: number }) {
       <p>
         {locked
           ? "The vault is for signed-in fans. Sign in free and play it blind: answers stay hidden until you finish."
-          : "Play it blind before you scroll. Answers stay hidden until you finish. Doesn't touch your streak."}
+          : freeNow
+            ? "Free to play for two nights, then it goes in the vault. Answers stay hidden until you finish. Doesn't touch your streak."
+            : "Play it blind before you scroll. Answers stay hidden until you finish. Doesn't touch your streak."}
       </p>
       <ReplayLink game={game} n={n} className="cta gold">
         <span>▶ Play this one</span>
@@ -123,7 +133,7 @@ export function deviceResult(game: Game, n: number, day: string): string | null 
 
 /** One archive row's play chip: ▶ Play, 🔒 Play while signed out, or this device's ✓ score. */
 export function PlayChip({ game, n, day }: { game: Game; n: number; day: string }) {
-  const locked = useLocked();
+  const locked = useLocked(n);
   const [done, setDone] = useState<string | null>(null);
   useEffect(() => setDone(deviceResult(game, n, day)), [game, n, day]);
   if (done) {
@@ -146,12 +156,14 @@ export function PlayTheArchive({ cards }: { cards: { n: number; day: string; wor
   const [pick, setPick] = useState<Record<Game, number | null>>({ wordle: null, ring: null });
   useEffect(() => {
     const choose = (game: Game) => {
-      const open = cards.filter((c) => (game === "ring" || c.wordle) && !deviceResult(game, c.n, c.day));
-      const pool = open.length ? open : cards.filter((c) => game === "ring" || c.wordle);
+      // signed out: only the free nights roll
+      const playable = cards.filter((c) => (game === "ring" || c.wordle) && (!locked || freeReplay(c.n)));
+      const open = playable.filter((c) => !deviceResult(game, c.n, c.day));
+      const pool = open.length ? open : playable;
       return pool.length ? pool[Math.floor(Math.random() * pool.length)].n : null;
     };
     setPick({ wordle: choose("wordle"), ring: choose("ring") });
-  }, [cards]);
+  }, [cards, locked]);
   const rings = cards.length;
   const wordles = cards.filter((c) => c.wordle).length;
   if (!rings) return null;
@@ -163,7 +175,7 @@ export function PlayTheArchive({ cards }: { cards: { n: number; day: string; wor
       </p>
       {locked && (
         <p className="locked">
-          🔒 Signed-in fans only ·{" "}
+          The last {FREE_REPLAYS} nights are free. 🔒 Older cards are for signed-in fans ·{" "}
           <Link href={signInHref("/archive")} onClick={() => track("archive:signin_tap")}>
             Sign in free
           </Link>

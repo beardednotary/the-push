@@ -13,6 +13,10 @@ export function puzzleNumber(day: string): number {
   return Math.round(ms / 86_400_000) + 1;
 }
 
+/** Past cards anyone can replay, signed in or not: the last FREE_REPLAYS nights. Older ones are the vault. */
+export const FREE_REPLAYS = 2;
+export const freeReplay = (n: number, today = todayKey()) => n >= puzzleNumber(today) - FREE_REPLAYS;
+
 export function prettyDay(day: string): string {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric", timeZone: "UTC",

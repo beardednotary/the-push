@@ -4,12 +4,12 @@ import { getWrestler } from "@/lib/ring";
 import { clueRow, hadWordle, pastWordle, replay, twins } from "@/lib/wordle";
 
 // A past Wordle, replayed: same shape as /api/wordle/guess, plus {n} for the puzzle number.
-// Signed-in only. Nothing is stored or counted here.
+// The last two nights are open to all, older ones signed-in only. Nothing is stored or counted here.
 export async function POST(req: Request) {
-  if (!(await canReplay())) return NextResponse.json({ error: "sign in" }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const past = replayDay(body.n);
   if (!past || !hadWordle(past.day)) return NextResponse.json({ error: "no such card" }, { status: 404 });
+  if (!(await canReplay(past.n))) return NextResponse.json({ error: "sign in" }, { status: 401 });
   const { day } = past;
   const guesses: number[] = Array.isArray(body.guesses) ? body.guesses.slice(0, 9).map(Number) : [];
   const answer = await pastWordle(day);

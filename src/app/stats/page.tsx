@@ -259,7 +259,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo. Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in. Share arrivals = visits that came in
           through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
           rejected Ring guesses players said were right. Hints = main Ring Tag in and Ref&apos;s count, and the Five&apos;s 50/50. Replays = past
-          Wordles and Rings finished, of started (signed-in only; they count nowhere else), and sign-in taps = signed-out
+          Wordles and Rings finished, of started (the last two nights are open to everyone, older ones need sign-in; they count nowhere else), and sign-in taps = signed-out
           players who tapped a locked replay. Challenges made = custom Wordles created, of taps on Make your own, and how many
           creators posted the link. Played = challenge games finished, of started, with link views and results shared back.
         </p>
