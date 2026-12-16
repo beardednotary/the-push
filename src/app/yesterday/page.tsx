@@ -9,12 +9,14 @@ import { readStats } from "@/lib/stats";
 import { ringBoardLabel } from "@/lib/scoring";
 import { FiveAnswers, RingKey } from "@/components/Replay";
 import { store } from "@/lib/store";
+import { hadWordle, pastWordle } from "@/lib/wordle";
+import { profileHref } from "@/lib/wrestlers";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta(
   "/yesterday",
   "Yesterday's wrestling grid and trivia answers · The Push",
-  "Yesterday's Daily Five answers, how everyone did, and the full Immaculate Ring answer key.",
+  "Yesterday's Wrestling Wordle answer, Daily Five answers, how everyone did, and the full Immaculate Ring answer key.",
 );
 
 async function champions(game: "five" | "ring", day: string) {
@@ -43,11 +45,12 @@ export default async function YesterdayPage() {
     );
   }
 
-  const [stats, picks, fiveChamps, ringChamps] = await Promise.all([
+  const [stats, picks, fiveChamps, ringChamps, wordle] = await Promise.all([
     readStats(day),
     ringPicks(day, grid, 6),
     champions("five", day),
     champions("ring", day),
+    hadWordle(day) ? pastWordle(day) : null,
   ]);
 
   return (
@@ -81,6 +84,20 @@ export default async function YesterdayPage() {
           </div>
         </div>
 
+        {wordle && (
+          <>
+            <div className="section-head" style={{ marginTop: 30 }}>
+              <Plate tone="gold">Wrestling Wordle</Plate>
+              <Plate tone="dark">Answer</Plate>
+            </div>
+            <p className="yesterday-wordle">
+              It was <b>{profileHref(wordle) ? <Link className="gold" href={profileHref(wordle)!}>{wordle.name}</Link> : wordle.name}</b>.{" "}
+              <Link className="gold" href={`/wordle/answers/${number}`}>See the clues</Link> or{" "}
+              <Link className="gold" href={`/wordle/replay/${number}`}>play it free</Link>.
+            </p>
+          </>
+        )}
+
         <div className="section-head" style={{ marginTop: 30 }}>
           <Plate tone="gold">Daily Five</Plate>
           <Plate tone="dark">Answers</Plate>
@@ -93,7 +110,7 @@ export default async function YesterdayPage() {
         </div>
         <RingKey grid={grid} picks={picks} />
         <p className="muted" style={{ fontSize: 15 }}>
-          Permanent pages for this card: <Link className="gold" href={`/ring/answers/${number}`}>Ring No. {number} answers</Link> ·{" "}
+          Permanent pages for this card: {wordle && <><Link className="gold" href={`/wordle/answers/${number}`}>Wordle No. {number} answer</Link> ·{" "}</>}<Link className="gold" href={`/ring/answers/${number}`}>Ring No. {number} answers</Link> ·{" "}
           <Link className="gold" href={`/five/answers/${number}`}>Daily Five No. {number} answers</Link> ·{" "}
           <Link className="gold" href="/archive">every past card</Link>
         </p>

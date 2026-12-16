@@ -604,3 +604,6 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .tonight-list .done .time { color: var(--gold); }
 .tonight-list .done .what b { color: var(--text-2); }
 .tonight-done { font-size: 20px; margin: 0; }
+.tonight-streak { margin: 0 0 6px; color: var(--text-2); }
+
+.yesterday-wordle { font-size: 20px; margin: 4px 0 0; }

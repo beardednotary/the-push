@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Plate } from "./Chrome";
-import { finishedTonight, untilNextCard } from "./client";
+import { finishedTonight, playerId, untilNextCard } from "./client";
 
 // Tonight's card on the homepage as a checklist: one row a game, a tick for what this device has
 // finished, and one gold button for the next game still open. Before the browser has checked
@@ -16,6 +16,14 @@ const GAMES = [
 export function TonightList({ day }: { day: string }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [left, setLeft] = useState<string | null>(null);
+  const [streak, setStreak] = useState(0);
+  useEffect(() => {
+    // the live streak (0 once a night is missed), for returning players
+    fetch(`/api/player?id=${playerId()}`)
+      .then((r) => r.json())
+      .then((d) => setStreak(Number(d.career?.streak ?? 0)))
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     setDone(Object.fromEntries(GAMES.map((g) => [g.id, finishedTonight(g.id, day)])));
     setLeft(untilNextCard());
@@ -29,7 +37,9 @@ export function TonightList({ day }: { day: string }) {
         <Plate tone="dark">
           {count} of {GAMES.length} played
         </Plate>
+        {streak >= 2 && <Plate tone="red">{streak}-night streak</Plate>}
       </div>
+      {streak >= 2 && count === 0 && <p className="tonight-streak">Play any game tonight to keep your streak alive.</p>}
       <ol className="tonight-list">
         {GAMES.map((g) => (
           <li key={g.id} className={done[g.id] ? "done" : next?.id === g.id ? "next" : ""}>

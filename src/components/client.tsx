@@ -7,6 +7,7 @@ import type { Region } from "@/lib/regions";
 import { promoLines } from "@/lib/promo";
 import { parseResult } from "@/lib/share";
 import { signInHref } from "@/lib/redirect";
+import { puzzleNumber } from "@/lib/day";
 
 export function safeGet(key: string): string | null {
   try {
@@ -370,10 +371,15 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
       <div className="upnext">
         <Plate tone="gold">That&apos;s the whole card</Plate>
         <h2 className="chrome">Next card in {left ?? "…"}</h2>
-        <p>A new Wordle, Daily Five and Ring drop at midnight Eastern.</p>
-        <Link className="cta ghost" href="/yesterday">
-          <span>See how everyone did</span>
+        <p>A new Wordle, Daily Five and Ring drop at midnight Eastern. Can&apos;t wait? Last night&apos;s card is free to replay.</p>
+        <Link className="cta" href={`/wordle/replay/${puzzleNumber(day) - 1}`}>
+          <span>Play last night&apos;s Wordle</span>
         </Link>
+        <p className="small">
+          <Link className="gold" href="/yesterday">
+            Last night&apos;s answers and winners
+          </Link>
+        </p>
       </div>
       </>
     );
