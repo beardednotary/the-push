@@ -7,10 +7,9 @@ import { checkGuess, isRegion, type Region } from "./ring";
 import { store } from "./store";
 import { replay, wordleAnswer, wordleScore } from "./wordle";
 import { hintedRarity } from "./scoring";
-import { gauntletScore } from "./gauntlet";
 
-export type BoardGame = "five" | "ring" | "wordle" | "gauntlet";
-export const BOARD_GAMES: BoardGame[] = ["five", "ring", "wordle", "gauntlet"];
+export type BoardGame = "five" | "ring" | "wordle";
+export const BOARD_GAMES: BoardGame[] = ["five", "ring", "wordle"];
 
 /** The Ring's region boards (jp) sit beside the main one; other games have none. */
 export function regionOf(game: BoardGame, raw: unknown): Region | undefined {
@@ -31,10 +30,6 @@ export async function boardScore(game: BoardGame, day: string, region: Region | 
     // a tap out ends the game early as a miss (score 0)
     if (!valid || !(over || (body.tapOut === true && guesses.length))) return { error: "game not over" };
     return { score: wordleScore(solvedIn) };
-  }
-  if (game === "gauntlet") {
-    const rounds = Array.isArray(body.rounds) ? body.rounds.slice(0, 3) : [];
-    return { score: (await gauntletScore(day, rounds)).score };
   }
   const cells: (number | null)[] = Array.isArray(body.cells) ? body.cells.slice(0, 9) : [];
   // hints taken per square (bit mask, see hintedRarity); a hinted square costs rarity

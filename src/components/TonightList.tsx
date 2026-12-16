@@ -11,7 +11,6 @@ const GAMES = [
   { id: "wordle", slot: "Opening contest", title: "Wrestling Wordle", body: "Guess the wrestler in eight", time: null },
   { id: "five", slot: "Mid-card", title: "Daily Five", body: "Five questions, fifteen seconds each", time: "2:00" },
   { id: "ring", slot: "Main event", title: "Immaculate Ring", body: "Nine squares, nine guesses", time: "5:00" },
-  { id: "gauntlet", slot: "Bonus match", title: "The Gauntlet", body: "Name them all, one wrong name ends it", time: "3:00" },
 ] as const;
 
 export function TonightList({ day }: { day: string }) {

@@ -20,23 +20,16 @@ export interface Curve {
 }
 
 /** Which bar a score falls in, and every bar's label, per game. */
-function bucketsFor(game: BoardGame, scores: number[]): { labels: string[]; unit: string; at: (s: number) => number } {
+function bucketsFor(game: BoardGame): { labels: string[]; unit: string; at: (s: number) => number } {
   if (game === "wordle") {
     // score is 9 - guesses, 0 for a miss: bars read 1..8 guesses, then X
     return { labels: ["1", "2", "3", "4", "5", "6", "7", "8", "X"], unit: "guesses", at: (s) => (s > 0 ? 9 - s - 1 : 8) };
   }
-  if (game === "ring") {
-    // squares first (see ringBoardLabel)
-    return { labels: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], unit: "squares filled", at: (s) => Math.max(0, Math.min(9, Math.floor((s + 100) / 1000))) };
-  }
   if (game === "five") {
     return { labels: ["0-199", "200-399", "400-599", "600-799", "800+"], unit: "points", at: (s) => Math.max(0, Math.min(4, Math.floor(s / 200))) };
   }
-  // the Gauntlet: eight even bands up to tonight's best
-  const top = Math.max(7, ...scores);
-  const width = Math.ceil((top + 1) / 8);
-  const labels = Array.from({ length: 8 }, (_, i) => (width === 1 ? String(i) : `${i * width}-${i * width + width - 1}`));
-  return { labels, unit: "points", at: (s) => Math.max(0, Math.min(7, Math.floor(s / width))) };
+  // the Ring: squares first (see ringBoardLabel)
+  return { labels: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], unit: "squares filled", at: (s) => Math.max(0, Math.min(9, Math.floor((s + 100) / 1000))) };
 }
 
 /** Record a finisher's first score tonight (later ones are ignored). */
@@ -55,7 +48,7 @@ export async function curveFor(game: BoardGame, day: string, region: Region | un
   const me = all.find((e) => e.member === id);
   if (!me) return null;
   const scores = all.map((e) => e.score);
-  const { labels, unit, at } = bucketsFor(game, scores);
+  const { labels, unit, at } = bucketsFor(game);
   const counts = labels.map(() => 0);
   for (const s of scores) counts[at(s)]++;
   const mine = at(me.score);

@@ -391,6 +391,8 @@ button { font: inherit; color: inherit; }
 .challenge { margin: 18px 0 6px; }
 .challenge p { margin: 8px 0 0; text-align: center; }
 .promo { margin-top: 12px; }
+.promo-offer { margin-top: 10px; }
+.promo > .small { margin: 0 0 8px; }
 .promo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: var(--plate-2); }
 .promo-actions { display: flex; gap: 8px; margin-top: 10px; }
 .promo-actions .cta { flex: 1; }
@@ -580,17 +582,6 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .curve-bars .n { font-size: 13px; color: var(--text-2); }
 .curve-bars .lb { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
 .curve-bars .bar.mine .lb, .curve-bars .bar.mine .n { color: var(--gold); font-weight: 700; }
-
-/* The Gauntlet: the round's question, and names as square plates (green named, red ended it, grey missed) */
-.gt-prompt { font-family: var(--font-display), Impact, sans-serif; font-size: 30px; line-height: 1.05; margin: 8px 0 14px; }
-.gt-prompt.small-prompt { font-size: 22px; margin: 6px 0 10px; }
-.gt-names { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.gt-names li { padding: 4px 10px; background: var(--plate-2); box-shadow: inset 4px 0 0 var(--steel); font-size: 16px; }
-.gt-names li.ok { box-shadow: inset 4px 0 0 var(--green); }
-.gt-names li.no { box-shadow: inset 4px 0 0 var(--red); }
-.gt-names li.missed { color: var(--text-2); }
-.gt-recap { margin: 10px 0 18px; }
-.gt-recap .muted { margin: 8px 0 0; }
 
 /* Homepage: a compact top, then tonight's card as a checklist. Square rows, gold for what's next. */
 .hero.compact { min-height: 0; padding-top: 84px; }

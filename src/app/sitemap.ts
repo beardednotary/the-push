@@ -33,7 +33,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/five`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/ring`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/wordle`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${BASE}/gauntlet`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE}/challenge/new`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/ring/japan`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE}/titles`, lastModified: now, changeFrequency: "daily", priority: 0.6 },

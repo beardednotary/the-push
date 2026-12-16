@@ -137,9 +137,6 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 <th>Wordle started</th>
                 <th>finished</th>
                 <th>shared</th>
-                <th>Gauntlet started</th>
-                <th>finished</th>
-                <th>shared</th>
                 <th>Story images</th>
                 <th>Promos</th>
                 <th>Backstage pitch</th>
@@ -159,13 +156,13 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 const five = (s["five:start"] ?? 0) + (s["five:start_untimed"] ?? 0);
                 const ring = s["ring:start"] ?? 0;
                 const wordle = s["wordle:start"] ?? 0;
-                const gauntlet = s["gauntlet:start"] ?? 0;
                 const stories = ["five", "ring", "wordle"].reduce((n, g) => n + (s[`${g}:story`] ?? 0), 0);
                 const storyTaps = ["five", "ring", "wordle"].reduce((n, g) => n + (s[`${g}:story_tap`] ?? 0), 0);
                 const promoGames = ["five", "ring", "ringjp", "wordle"];
                 const promos = promoGames.map((g) => [g, s[`${g}:promo`] ?? 0] as const).filter(([, n]) => n);
                 const promoTaps = promoGames.reduce((n, g) => n + (s[`${g}:promo_tap`] ?? 0), 0);
-                const arrivals = ["five", "ring", "ringjp", "wordle", "gauntlet", "poll", "challenge"].map((g) => [g, s[`${g}:arrive`] ?? 0] as const).filter(([, n]) => n);
+                const promoOpens = promoGames.reduce((n, g) => n + (s[`${g}:promo_open`] ?? 0), 0);
+                const arrivals = ["five", "ring", "ringjp", "wordle", "poll", "challenge"].map((g) => [g, s[`${g}:arrive`] ?? 0] as const).filter(([, n]) => n);
                 return (
                   <tr key={d}>
                     <td>
@@ -197,18 +194,11 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                     <td>
                       {s["wordle:share"] ?? 0} <span className="muted">of {s["wordle:share_tap"] ?? 0} taps</span>
                     </td>
-                    <td>{gauntlet}</td>
-                    <td>
-                      {s["gauntlet:finish"] ?? 0} <span className="muted">{pct(s["gauntlet:finish"] ?? 0, gauntlet)}</span>
-                    </td>
-                    <td>
-                      {s["gauntlet:share"] ?? 0} <span className="muted">of {s["gauntlet:share_tap"] ?? 0} taps</span>
-                    </td>
                     <td>
                       {stories} <span className="muted">of {storyTaps} taps</span>
                     </td>
                     <td>
-                      {promos.reduce((n, [, c]) => n + c, 0)} <span className="muted">of {promoTaps} share taps</span>
+                      {promos.reduce((n, [, c]) => n + c, 0)} <span className="muted">of {promoTaps} share taps · opened {promoOpens}</span>
                       {promos.length > 0 && <span className="muted"> · {promos.map(([g, c]) => `${g} ${c}`).join(" · ")}</span>}
                     </td>
                     <td>
