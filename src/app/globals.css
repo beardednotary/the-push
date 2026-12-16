@@ -391,8 +391,9 @@ button { font: inherit; color: inherit; }
 .challenge { margin: 18px 0 6px; }
 .challenge p { margin: 8px 0 0; text-align: center; }
 .promo { margin-top: 12px; }
-.promo-offer { margin-top: 10px; }
-.promo > .small { margin: 0 0 8px; }
+.promo > .small { margin: 8px 0; }
+.promo-skip { display: block; margin: 12px auto 0; font-size: 15px; }
+.share-note { color: var(--gold); text-align: center; margin: 10px 0 0; font-weight: 700; }
 .promo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: var(--plate-2); }
 .promo-actions { display: flex; gap: 8px; margin-top: 10px; }
 .promo-actions .cta { flex: 1; }
