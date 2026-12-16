@@ -49,10 +49,10 @@ export function TonightCurve({ game, region, payload, onCurve }: { game: BoardGa
       </p>
       <div className="curve-bars" role="img" aria-label={curve.bars.map((b) => `${b.label}: ${b.n}`).join(", ")}>
         {curve.bars.map((b) => (
-          <div key={b.label} className={b.mine ? "bar mine" : "bar"}>
-            <span className="n">{b.n || ""}</span>
-            <span className="fill" style={{ height: `${Math.round((100 * b.n) / tallest)}%` }} />
-            <span className="lb">{b.label}</span>
+          <div key={b.label} className={b.mine ? "cv-bar mine" : "cv-bar"}>
+            <span className="cv-n">{b.n || ""}</span>
+            <span className="cv-fill" style={{ height: `${Math.round((100 * b.n) / tallest)}%` }} />
+            <span className="cv-lb">{b.label}</span>
           </div>
         ))}
       </div>

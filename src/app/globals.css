@@ -574,15 +574,16 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .ch-stats b { display: block; font-size: 26px; color: var(--gold); }
 
 /* Tonight's crowd: a bar per score band, yours in gold. Square bars, no rounding (DESIGN.md). */
-.curve-line { font-size: 22px; margin: 6px 0 10px; }
-.curve-line b { font-family: var(--font-display); font-size: 34px; font-weight: 500; color: var(--gold); }
+.curve-line { font-size: 20px; line-height: 1.25; margin: 6px 0 14px; }
+.curve-line b { font-family: var(--font-display), Impact, sans-serif; font-size: 34px; font-weight: 500; line-height: 1; color: var(--gold); }
+/* cv- names: .bar is the Five's timer bar */
 .curve-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 140px; }
-.curve-bars .bar { display: grid; grid-template-rows: 18px 1fr 20px; height: 100%; text-align: center; }
-.curve-bars .fill { align-self: end; background: var(--steel); min-height: 2px; }
-.curve-bars .bar.mine .fill { background: var(--gold); }
-.curve-bars .n { font-size: 13px; color: var(--text-2); }
-.curve-bars .lb { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
-.curve-bars .bar.mine .lb, .curve-bars .bar.mine .n { color: var(--gold); font-weight: 700; }
+.cv-bar { display: grid; grid-template-rows: 18px 1fr 20px; height: 100%; text-align: center; }
+.cv-fill { align-self: end; background: var(--steel); min-height: 2px; }
+.cv-bar.mine .cv-fill { background: var(--gold); }
+.cv-n { font-size: 13px; line-height: 18px; color: var(--text-2); }
+.cv-lb { font-size: 12px; line-height: 20px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.cv-bar.mine .cv-lb, .cv-bar.mine .cv-n { color: var(--gold); font-weight: 700; }
 
 /* Homepage: a compact top, then tonight's card as a checklist. Square rows, gold for what's next. */
 .hero.compact { min-height: 0; padding-top: 84px; }
