@@ -127,6 +127,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 <th>No.</th>
                 <th>Players</th>
                 <th>returning</th>
+                <th>New</th>
+                <th>came back</th>
                 <th>Five started</th>
                 <th>untimed</th>
                 <th>finished</th>
@@ -171,6 +173,17 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                     <td>{s["players"] ?? 0}</td>
                     <td>
                       {s["returning"] ?? 0} <span className="muted">{pct(s["returning"] ?? 0, s["players"] ?? 0)}</span>
+                    </td>
+                    <td>{Math.max(0, (s["players"] ?? 0) - (s["returning"] ?? 0))}</td>
+                    <td>
+                      {d === today ? (
+                        <span className="muted">tomorrow</span>
+                      ) : (
+                        <>
+                          {s["came_back"] ?? 0}{" "}
+                          <span className="muted">{pct(s["came_back"] ?? 0, Math.max(0, (s["players"] ?? 0) - (s["returning"] ?? 0)))}</span>
+                        </>
+                      )}
                     </td>
                     <td>{five}</td>
                     <td>{s["five:start_untimed"] ?? 0}</td>
@@ -255,7 +268,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           </table>
         </div>
         <p className="muted small">
-          Players = unique devices that finished a game. Returning = of those, how many first played on an earlier day. Counts
+          Players = unique devices that finished a game. Returning = of those, how many first played on an earlier day. New = first night ever; came back = of those new players, how many played again the next day (counted from the day this went live, and filled in a day late). Counts
           began when each column was added; earlier days show zero. Taps = pressed Challenge a friend; shared = actually sent
           or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo. Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in. Share arrivals = visits that came in
           through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =

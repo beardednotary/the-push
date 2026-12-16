@@ -47,11 +47,14 @@ export async function sendReminders({ force = false } = {}) {
   });
   // someone on an Iron Man streak gets told what's at stake
   const payloadFor = async (playerId?: string) => {
-    const streak = playerId ? (await career(playerId)).streak : 0;
+    const c = playerId ? await career(playerId) : null;
+    const streak = c?.streak ?? 0;
     if (streak < 2) return generic;
     return JSON.stringify({
-      title: `Keep your ${streak}-day streak alive`,
-      body: `Card No. ${number} is live. Don't break the Iron Man streak now.`,
+      title: c?.saving ? `Your ${streak}-day streak needs you tonight` : `Keep your ${streak}-day streak alive`,
+      body: c?.saving
+        ? `You missed last night, and your streak saver is holding it. Play Card No. ${number} to keep it.`
+        : `Card No. ${number} is live. Don't break the Iron Man streak now.`,
       url: "/",
     });
   };

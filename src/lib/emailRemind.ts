@@ -147,11 +147,22 @@ export async function sendEmailReminders({ force = false } = {}) {
       skipped++;
       continue;
     }
-    const streak = sub.playerId ? (await career(sub.playerId)).streak : 0;
+    const c = sub.playerId ? await career(sub.playerId) : null;
+    const streak = c?.streak ?? 0;
     const stop = `${SITE}/api/remind/email/stop?t=${token}`;
     const play = `${SITE}/?utm_source=email&utm_medium=reminder`;
-    const subject = streak >= 2 ? `Keep your ${streak}-day streak alive · Card No. ${number}` : `Card No. ${number} is live`;
-    const lead = streak >= 2 ? `You're on a ${streak}-day Iron Man streak. Card No. ${number} is live: don't break it now.` : `Card No. ${number} is live.`;
+    const subject =
+      streak >= 2
+        ? c?.saving
+          ? `Your ${streak}-day streak needs you tonight · Card No. ${number}`
+          : `Keep your ${streak}-day streak alive · Card No. ${number}`
+        : `Card No. ${number} is live`;
+    const lead =
+      streak >= 2
+        ? c?.saving
+          ? `You missed last night, and your streak saver is holding your ${streak}-day Iron Man streak. Play Card No. ${number} to keep it.`
+          : `You're on a ${streak}-day Iron Man streak. Card No. ${number} is live: don't break it now.`
+        : `Card No. ${number} is live.`;
     const footer = `You asked for one email a morning, skipped on days you've already played. <a href="${SITE}/remind?stop=${token}" style="color:#666">Unsubscribe</a>.${postal() ? `<br>DahVio Studios · ${postal()}` : " DahVio Studios."}`;
     messages.push({
       to: sub.email,

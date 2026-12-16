@@ -6,10 +6,11 @@ import { useEffect, useState } from "react";
 import { Plate } from "./Chrome";
 import { playerId } from "./client";
 import { YourLeagues } from "./league";
+import { addDays, todayKey } from "@/lib/day";
 import { signInHref } from "@/lib/redirect";
 
 interface Record {
-  career: { games: number; streak: number; best: number; rank: string };
+  career: { games: number; streak: number; best: number; rank: string; saverReady?: boolean; saved?: string };
   signedIn: boolean;
   recruits: number;
   promoter: string | null;
@@ -50,7 +51,16 @@ export function YourRecord() {
   }, []);
 
   if (!rec?.career) return null;
-  const { games, streak, best, rank } = rec.career;
+  const { games, streak, best, rank, saverReady, saved } = rec.career;
+  // the weekly streak saver: one missed night in any 7 days keeps the streak going
+  const today = todayKey();
+  const back = saved ? addDays(saved, 7) : "";
+  const saver =
+    saverReady !== false
+      ? "1 missed night a week is covered"
+      : saved === addDays(today, -1)
+        ? "Your saver covered last night"
+        : `saver back ${new Date(`${back}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}`;
   const next = NEXT.find(([at]) => games < at);
   const titles = rec.belts.filter((b) => b.reigns > 0);
   return (
@@ -62,7 +72,11 @@ export function YourRecord() {
         <div>
           <span className="num big">{streak}</span>
           <span className="caps">Iron Man streak</span>
-          <small>{streak === 1 ? "day" : "days"} in a row · best {best}</small>
+          <small>
+            {streak === 1 ? "day" : "days"} in a row · best {best}
+            <br />
+            {saver}
+          </small>
         </div>
         <div>
           <span className="rankname">{rank}</span>

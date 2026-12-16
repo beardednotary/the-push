@@ -17,11 +17,15 @@ export function TonightList({ day }: { day: string }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [left, setLeft] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     // the live streak (0 once a night is missed), for returning players
     fetch(`/api/player?id=${playerId()}`)
       .then((r) => r.json())
-      .then((d) => setStreak(Number(d.career?.streak ?? 0)))
+      .then((d) => {
+        setStreak(Number(d.career?.streak ?? 0));
+        setSaving(!!d.career?.saving);
+      })
       .catch(() => {});
   }, []);
   useEffect(() => {
@@ -39,7 +43,13 @@ export function TonightList({ day }: { day: string }) {
         </Plate>
         {streak >= 2 && <Plate tone="red">{streak}-night streak</Plate>}
       </div>
-      {streak >= 2 && count === 0 && <p className="tonight-streak">Play any game tonight to keep your streak alive.</p>}
+      {streak >= 2 && count === 0 && (
+        <p className="tonight-streak">
+          {saving
+            ? "You missed last night, and your streak saver is holding it. Play any game tonight to keep it."
+            : "Play any game tonight to keep your streak alive."}
+        </p>
+      )}
       <ol className="tonight-list">
         {GAMES.map((g) => (
           <li key={g.id} className={done[g.id] ? "done" : next?.id === g.id ? "next" : ""}>

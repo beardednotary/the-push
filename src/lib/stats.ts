@@ -1,5 +1,6 @@
 // Anonymous daily tallies: how many games started, finished and got shared.
 // One counter hash per day ("stats:YYYY-MM-DD"); no player IDs, nothing per person.
+import { addDays } from "./day";
 import { store } from "./store";
 
 export const STAT_EVENTS = [
@@ -83,12 +84,18 @@ export function countStat(day: string, field: string) {
   return store.incr(statsKey(day), field);
 }
 
-/** Count a finishing player once per day, and note whether they first played on an earlier day. */
+/**
+ * Count a finishing player once per day, and note whether they first played on an earlier day.
+ * A player whose first day was yesterday also counts as "came_back" on yesterday's row: of that
+ * night's new players, how many returned the next day.
+ */
 export async function countPlayer(day: string, playerId: string) {
   const first = await store.firstSeen(playerId, day);
   if (await store.addOnce(`players:${day}`, playerId)) {
     await countStat(day, "players");
     if (first < day) await countStat(day, "returning");
+    const yesterday = addDays(day, -1);
+    if (first === yesterday) await countStat(yesterday, "came_back");
   }
 }
 
