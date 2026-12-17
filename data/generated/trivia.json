@@ -5402,7 +5402,7 @@
  {
   "id": "classic:118709",
   "type": "classic",
-  "prompt": "Who did A.J. Styles defeat at Money in the Bank 18 2018?",
+  "prompt": "Who did A.J. Styles defeat at Money in the Bank 2018?",
   "options": [
    "Dean Ambrose",
    "Roman Reigns",
@@ -6542,7 +6542,7 @@
  {
   "id": "classic:118705",
   "type": "classic",
-  "prompt": "Who did Seth Rollins defeat at Money in the Bank 18 2018?",
+  "prompt": "Who did Seth Rollins defeat at Money in the Bank 2018?",
   "options": [
    "Roman Reigns",
    "Elias",
@@ -8522,7 +8522,7 @@
  {
   "id": "classic:118703",
   "type": "classic",
-  "prompt": "Who did Daniel Bryan defeat at Money in the Bank 18 2018?",
+  "prompt": "Who did Daniel Bryan defeat at Money in the Bank 2018?",
   "options": [
    "Seth Rollins",
    "Roman Reigns",
@@ -9014,7 +9014,7 @@
  {
   "id": "classic:118707",
   "type": "classic",
-  "prompt": "Who did Roman Reigns defeat at Money in the Bank 18 2018?",
+  "prompt": "Who did Roman Reigns defeat at Money in the Bank 2018?",
   "options": [
    "Dean Ambrose",
    "The Undertaker",

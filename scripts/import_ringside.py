@@ -260,9 +260,16 @@ ABROAD_CITIES = {
 }
 
 
+def fix_cp1252(s):
+    """The raw data sometimes carries Windows-1252 punctuation as C1 control characters
+    ("Money in the Bank \x9118" for "Money in the Bank ‘18"): decode them as what they meant."""
+    return re.sub(r"[\x80-\x9f]", lambda m: bytes([ord(m.group())]).decode("cp1252", "ignore"), s)
+
+
 def rows(name):
     with open(RAW / f"{name}.csv", newline="", encoding="utf-8") as f:
-        yield from csv.DictReader(f)
+        for r in csv.DictReader(f):
+            yield {k: fix_cp1252(v) if isinstance(v, str) else v for k, v in r.items()}
 
 
 def clean_name(n):
@@ -1288,7 +1295,7 @@ def event_label(ev):
     name = re.sub(r"\s*-\s*(Night|Day|Part).*$|\s*(Day \d )?Taping.*$", "", name)
     name = re.sub(r"\s*\(.*?\)", "", name)
     name = name.split(":")[0].split(" - ")[0].strip()
-    name = re.sub(r"'(\d\d)", lambda m: ("19" if int(m.group(1)) > 50 else "20") + m.group(1), name)
+    name = re.sub(r"['\u2018\u2019](\d\d)", lambda m: ("19" if int(m.group(1)) > 50 else "20") + m.group(1), name)
     if "WrestleMania" not in name and not re.search(r"(19|20)\d\d", name):
         name = f"{name} {ev['date'][:4]}"
     return name

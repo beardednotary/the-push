@@ -23,7 +23,16 @@ export async function fiveCard(day: string): Promise<Question[]> {
 
 export async function frozenFive(day: string): Promise<Question[] | null> {
   const raw = await store.getText(fiveKey(day));
-  return raw ? (JSON.parse(raw) as Question[]) : null;
+  return raw ? (JSON.parse(raw) as Question[]).map((q) => ({ ...q, prompt: repairText(q.prompt), options: q.options.map(repairText) })) : null;
+}
+
+/**
+ * Cards frozen before a data fix keep the text they were served with. Some carried stray Windows-1252
+ * quote bytes from the raw data ("Money in the Bank \u009118 2018", fixed in the import since):
+ * drop a "'18" sitting in front of its own year, and show any other one as an apostrophe.
+ */
+export function repairText(s: string): string {
+  return s.replace(/\s?[\u0080-\u009f]\d\d(?= (?:19|20)\d\d)/g, "").replace(/[\u0080-\u009f]/g, "\u2019");
 }
 
 /** Tonight's (or an earlier) Immaculate Ring grid, exactly as first served. */
