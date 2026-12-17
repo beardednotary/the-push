@@ -43,3 +43,6 @@ next-env.d.ts
 # raw datasets (re-download with scripts/fetch_ringside.py)
 /data/raw/
 !.env.example
+
+.vercel
+.env*

@@ -1,0 +1,20 @@
+{
+  "name": "the-push-shorts",
+  "private": true,
+  "type": "module",
+  "description": "Daily Five questions from the archive as 9:16 Shorts, rendered with Remotion.",
+  "scripts": {
+    "data": "npx tsx@4.20.6 scripts/export.cts",
+    "studio": "remotion studio src/index.jsx",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/fonts": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "remotion": "4.0.550"
+  }
+}
