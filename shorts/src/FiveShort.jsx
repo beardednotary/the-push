@@ -24,15 +24,9 @@ const chromeText = {
   color: "transparent",
 };
 
-/** Plates wipe in from the left, as on the site (280ms). */
-function wipe(frame, start, len = 8) {
-  const p = interpolate(frame, [start, start + len], [100, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return { clipPath: `inset(-20px ${p}% -20px -40px)` };
-}
-
 function questionSize(prompt) {
   const n = prompt.length;
-  return n <= 45 ? 124 : n <= 65 ? 108 : n <= 85 ? 94 : 84;
+  return n <= 45 ? 116 : n <= 65 ? 100 : n <= 85 ? 86 : 78; // a notch under the old sizes, to leave room for the big hook
 }
 
 export function FiveShort({ q, clockSeconds = 15 }) {
@@ -50,15 +44,16 @@ export function FiveShort({ q, clockSeconds = 15 }) {
   const final3 = !revealed && frame >= T.clockStart && left <= 3;
 
   const pct = (o) => (hasStats && q.total ? Math.round((100 * q.picks[o]) / q.total) : null);
-  const kicker = revealed
+  // The hook is the first thing a scroller sees, so it's big and on screen from frame 0:
+  // a plate with the number, and the rest of the line stacked beside it.
+  const hard = hasStats && q.pctCorrect <= 50;
+  const hook = revealed
     ? hasStats
-      ? `${q.pctCorrect}% of players got it right`
-      : "Did you get it? Tell us below"
-    : hasStats && q.pctCorrect <= 50
-      ? `Only ${q.pctCorrect}% of players got this`
-      : `Can you get it in ${clockSeconds} seconds?`;
-  const kickerColor = revealed ? (hasStats && q.pctCorrect <= 50 ? C.red : C.green) : C.gold;
-  const pop = spring({ frame, fps, config: { damping: 200 }, durationInFrames: 10 });
+      ? { big: `${q.pctCorrect}%`, small: ["GOT IT", "RIGHT"], bg: hard ? C.red : C.green, fg: hard ? "#ffffff" : C.ink }
+      : { big: "ANSWER", small: ["DID YOU", "GET IT?"], bg: C.green, fg: C.ink }
+    : hard
+      ? { big: `ONLY ${q.pctCorrect}%`, small: ["OF PLAYERS", "GOT THIS"], bg: C.gold, fg: C.ink }
+      : { big: `${clockSeconds} SECONDS`, small: ["CAN YOU", "GET IT?"], bg: C.gold, fg: C.ink };
   const revealPop = spring({ frame: frame - T.reveal, fps, config: { damping: 14, stiffness: 160 } });
 
   return (
@@ -112,16 +107,22 @@ export function FiveShort({ q, clockSeconds = 15 }) {
       >
         <div
           style={{
-            fontWeight: 800,
-            fontSize: 42,
-            textTransform: "uppercase",
-            letterSpacing: "0.03em",
-            color: kickerColor,
-            transform: revealed ? `scale(${0.9 + 0.1 * Math.min(1, revealPop)})` : undefined,
+            display: "flex",
+            alignItems: "center",
+            gap: 26,
+            marginBottom: 10,
+            transform: revealed ? `scale(${0.92 + 0.08 * Math.min(1, revealPop)})` : undefined,
             transformOrigin: "left center",
           }}
         >
-          {kicker}
+          <Plate bg={hook.bg} color={hook.fg} style={{ fontFamily: FONT.teko, fontWeight: 700, fontSize: hook.big.length > 8 ? 118 : 150, lineHeight: 1, padding: "16px 34px 0", marginLeft: 10, whiteSpace: "nowrap" }}>
+            {hook.big}
+          </Plate>
+          <div style={{ fontWeight: 800, fontSize: 46, lineHeight: 1.02, letterSpacing: "0.03em", color: C.text, whiteSpace: "nowrap" }}>
+            {hook.small[0]}
+            <br />
+            {hook.small[1]}
+          </div>
         </div>
         <div
           style={{
@@ -131,8 +132,6 @@ export function FiveShort({ q, clockSeconds = 15 }) {
             lineHeight: 0.95,
             textTransform: "uppercase",
             ...chromeText,
-            opacity: 0.6 + 0.4 * pop,
-            transform: `translateY(${(1 - pop) * 14}px)`,
             paddingBottom: 6,
           }}
         >
@@ -145,7 +144,7 @@ export function FiveShort({ q, clockSeconds = 15 }) {
             const fill = revealed && p !== null ? interpolate(frame, [T.reveal + 6, T.reveal + 26], [0, p], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
             const edge = revealed ? (right ? C.green : C.steel) : C.steel;
             return (
-              <div key={i} style={{ ...wipe(frame, 4 + i * 4), opacity: revealed && !right ? 0.45 : 1 }}>
+              <div key={i} style={{ opacity: revealed && !right ? 0.45 : 1 }}>
                 <div
                   style={{
                     position: "relative",
