@@ -8,6 +8,7 @@ import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
+import { Follow } from "@/components/Follow";
 import { TonightCurve } from "@/components/TonightCurve";
 import { SECONDS_PER_QUESTION, fiftyPoints, pointsFor } from "@/lib/scoring";
 import { MARK_EMOJI, fiveCode, sharePath, type Mark } from "@/lib/share";
@@ -291,6 +292,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
         </div>
         <YourRecord />
         {!untimed && <LeagueLink />}
+        <Follow />
         <RemindMe />
         <SignInPitch day={day} />
         <Poll />
