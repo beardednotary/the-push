@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Leaderboard, NextMatch, ShareButton, notTracked, track, useSaved } from "@/components/client";
+import { CardMark, Leaderboard, NextMatch, ShareButton, crowdLine, notTracked, track, useSaved } from "@/components/client";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
@@ -10,6 +10,7 @@ import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
 import { Follow } from "@/components/Follow";
 import { TonightCurve } from "@/components/TonightCurve";
+import type { Curve } from "@/lib/tonight";
 import { SECONDS_PER_QUESTION, fiftyPoints, pointsFor } from "@/lib/scoring";
 import { MARK_EMOJI, fiveCode, sharePath, type Mark } from "@/lib/share";
 
@@ -226,12 +227,13 @@ function mark(a: Answered, untimed: boolean): Mark {
 }
 
 function Results({ day, number, questions, answers, untimed }: { day: string; number: number; questions: Q[]; answers: Answered[]; untimed: boolean }) {
+  const [curve, setCurve] = useState<Curve | null>(null);
   const pts = answers.map((a) => points(a, untimed));
   const total = pts.reduce((a, b) => a + b, 0);
   const right = answers.filter((a) => a.choice === a.answer).length;
   const marks = answers.map((a) => mark(a, untimed));
   const max = untimed ? 500 : 1000;
-  const share = `THE PUSH · Daily Five No. ${number}${untimed ? " (untimed)" : ""}\n${marks.map((m) => MARK_EMOJI[m]).join("")}  ${total}/${max}`;
+  const share = `THE PUSH · Daily Five No. ${number}${untimed ? " (untimed)" : ""}\n${marks.map((m) => MARK_EMOJI[m]).join("")}  ${total}/${max}${crowdLine(curve)}`;
   const dare = total >= 100 ? `Think you can beat ${total}?` : "Your turn.";
   const shareProps = {
     game: "five" as const,
@@ -253,7 +255,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
             Out of {max} · {right} of 5 right{untimed ? " · untimed" : ""}
           </div>
         </div>
-        {!untimed && <TonightCurve game="five" payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} />}
+        {!untimed && <TonightCurve game="five" payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} onCurve={setCurve} />}
         <ShareButton {...shareProps} />
         <FinishMoment
           storageKey={`push:moment:five:${day}`}
@@ -282,6 +284,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
             );
           })}
         </ol>
+        <CardMark game="five" day={day} line={`Daily Five: ${total}/${max}${untimed ? " (untimed)" : ""}`} />
         <NextMatch day={day} from="five" />
         <div className="stack">
           {untimed ? (

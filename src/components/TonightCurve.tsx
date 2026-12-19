@@ -10,7 +10,7 @@ import type { Curve } from "@/lib/tonight";
  * Every finisher counts, named or not: the first finish on this device is recorded once
  * (the server scores the raw answers, as the board does), then the curve is read back.
  */
-export function TonightCurve({ game, region, payload, onCurve }: { game: BoardGame; region?: string; payload: object; onCurve?: () => void }) {
+export function TonightCurve({ game, region, payload, onCurve }: { game: BoardGame; region?: string; payload: object; onCurve?: (curve: Curve) => void }) {
   const [curve, setCurve] = useState<Curve | null>(null);
   const answers = JSON.stringify(payload);
   const onCurveRef = useRef(onCurve);
@@ -23,7 +23,7 @@ export function TonightCurve({ game, region, payload, onCurve }: { game: BoardGa
       .then((d) => {
         if (!live) return;
         setCurve(d.curve ?? null);
-        if (d.curve) onCurveRef.current?.();
+        if (d.curve) onCurveRef.current?.(d.curve);
       })
       .catch(() => {});
     return () => {

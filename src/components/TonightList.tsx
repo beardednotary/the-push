@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Plate } from "./Chrome";
-import { finishedTonight, playerId, untilNextCard } from "./client";
+import { CardShare, finishedTonight, playerId, untilNextCard } from "./client";
 
 // Tonight's card on the homepage as a checklist: one row a game, a tick for what this device has
 // finished, and one gold button for the next game still open. Before the browser has checked
@@ -72,7 +72,10 @@ export function TonightList({ day }: { day: string }) {
           <span>{count === 0 ? `Ring the bell: ${next.title}` : `Next up: ${next.title}`}</span>
         </Link>
       ) : (
-        <p className="tonight-done">That&apos;s the whole card. The next one drops in {left ?? "…"}.</p>
+        <>
+          <p className="tonight-done">That&apos;s the whole card. The next one drops in {left ?? "…"}.</p>
+          <CardShare day={day} />
+        </>
       )}
     </section>
   );

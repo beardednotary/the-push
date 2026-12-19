@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Leaderboard, NextMatch, ShareButton, playerId, track, useSaved } from "@/components/client";
-import { ChallengeResults } from "@/components/challenge";
+import { CardMark, Leaderboard, NextMatch, ShareButton, crowdLine, playerId, track, useSaved } from "@/components/client";
+import { ChallengeResults, MakeYourOwn } from "@/components/challenge";
+import { LeagueLink } from "@/components/league";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
@@ -9,6 +10,7 @@ import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
 import { FinishMoment } from "@/components/FinishMoment";
 import { TonightCurve } from "@/components/TonightCurve";
+import type { Curve } from "@/lib/tonight";
 import { ReplayNav, TonightCard, replayKey, type Replay } from "@/components/Vault";
 import { HIT_EMOJI, sharePath, wordleCode, type Hit as ShareHit } from "@/lib/share";
 import type { Row } from "@/lib/wordle";
@@ -188,11 +190,12 @@ function Search({ used, onGuess }: { used: number[]; onGuess: (hit: Found) => Pr
 }
 
 function Results({ day, number, rows, answer, tapped }: { day: string; number: number; rows: Row[]; answer: Row; tapped: boolean }) {
+  const [curve, setCurve] = useState<Curve | null>(null);
   const solvedIn = rows[rows.length - 1]?.id === answer.id ? rows.length : 0;
   const hits = rows.map((r) => rowHits(r).map((h) => h.toUpperCase() as ShareHit));
   const score = solvedIn ? `${solvedIn}/${GUESSES}` : `X/${GUESSES}`;
   const missed = tapped ? "Tapped out" : "Out of guesses";
-  const share = `THE PUSH · Wrestling Wordle No. ${number}\n${hits.map((r) => r.map((h) => HIT_EMOJI[h]).join("")).join("\n")}\n${score}`;
+  const share = `THE PUSH · Wrestling Wordle No. ${number}\n${hits.map((r) => r.map((h) => HIT_EMOJI[h]).join("")).join("\n")}\n${score}${crowdLine(curve)}`;
   const shareProps = {
     game: "wordle" as const,
     text: share,
@@ -213,8 +216,12 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
           <ClueRow row={answer} label="The answer" />
         </div>
       )}
-      <TonightCurve game="wordle" payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} />
+      <TonightCurve game="wordle" payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} onCurve={setCurve} />
       <ShareButton {...shareProps} />
+      <MakeYourOwn label="Pick a wrestler for your friends" />
+      <p className="muted small" style={{ textAlign: "center", margin: "8px 0 0" }}>
+        Choose any mystery wrestler and send the link. You see who gets it, and in how many.
+      </p>
       <FinishMoment
         storageKey={`push:moment:wordle:${day}`}
         label={`Wrestling Wordle · No. ${number}`}
@@ -223,11 +230,13 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
         sub={solvedIn ? `It was ${answer.name}` : `${missed} · It was ${answer.name}`}
         share={shareProps}
       />
+      <CardMark game="wordle" day={day} line={`Wrestling Wordle: ${score}`} />
       <NextMatch day={day} from="wordle" />
       <div className="stack">
         <Leaderboard game="wordle" day={day} payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} format={boardLabel} />
       </div>
       <YourRecord />
+      <LeagueLink />
       <RemindMe />
       <SignInPitch day={day} />
       <Poll />

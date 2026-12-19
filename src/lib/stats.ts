@@ -74,6 +74,10 @@ export const STAT_EVENTS = [
   "challenge:share_tap", // a player shared their result back
   "challenge:share",
   "challenge:arrive",
+  // the whole-card share, once all three games are done
+  "card:share_tap",
+  "card:share",
+  "card:arrive",
 ] as const;
 // Also counted, but only by the server (not postable here): "ring:dispute", a player disputing a rejected Ring guess.
 export type StatEvent = (typeof STAT_EVENTS)[number];

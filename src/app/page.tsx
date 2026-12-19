@@ -75,9 +75,19 @@ export default function Home() {
             <Plate tone="dark">Stable wars</Plate>
           </div>
           <h2 className="chrome">Friend leagues</h2>
-          <p>Start a league and drop the link in your group chat. Your crew gets its own nightly standings and its own belt.</p>
+          <p>Start a league and drop the link in your group chat. Your crew gets its own nightly standings and its own belts.</p>
           <Link className="cta ghost" href="/league">
             <span>Start a league</span>
+          </Link>
+        </section>
+        <section className="segment">
+          <div className="meta">
+            <Plate tone="red">Book a match</Plate>
+          </div>
+          <h2 className="chrome">Make your own Wordle</h2>
+          <p>Pick any mystery wrestler and send the link. Your friends get eight guesses, and you see who got it and in how many.</p>
+          <Link className="cta ghost" href="/challenge/new">
+            <span>Pick a wrestler</span>
           </Link>
         </section>
       </main>

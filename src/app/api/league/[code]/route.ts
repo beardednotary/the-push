@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { careers } from "@/lib/career";
 import { todayKey } from "@/lib/day";
 import { flairs } from "@/lib/flair";
-import { cleanCode, ensureLeagueCrowned, getLeague, joinLeague, leaveLeague, leagueBoard, leagueChamp, LEAGUE_GAMES, MAX_LEAGUES, MAX_MEMBERS, members } from "@/lib/leagues";
+import { cleanCode, ensureLeagueCrowned, getLeague, joinLeague, leaveLeague, leagueBoard, leagueChamp, LEAGUE_BOARDS, LEAGUE_GAMES, MAX_LEAGUES, MAX_MEMBERS, members } from "@/lib/leagues";
 import { promoterTitle, recruitCounts } from "@/lib/promoter";
 import { countStat } from "@/lib/stats";
 import { cleanId, cleanName, store } from "@/lib/store";
 import { ensureCrowned, honors } from "@/lib/titles";
 
-// GET ?me=<playerId>: the league, tonight's standings in both games, and who holds its belts.
+// GET ?me=<playerId>: the league, tonight's standings in each game, and who holds its belts.
 export async function GET(req: Request, { params }: { params: Promise<{ code: string }> }) {
   const code = cleanCode((await params).code);
   const league = code ? await getLeague(code) : null;
@@ -18,7 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
   await Promise.all([ensureCrowned(), ensureLeagueCrowned(league.code, league.created, day)]);
   const ids = await members(league.code);
   const [boards, champs, names, h, c, f, rc] = await Promise.all([
-    Promise.all(LEAGUE_GAMES.map((g) => leagueBoard(league.code, g, day, ids))),
+    Promise.all(LEAGUE_BOARDS.map((g) => leagueBoard(league.code, g, day, ids))),
     Promise.all(LEAGUE_GAMES.map((g) => leagueChamp(league.code, g))),
     store.names(ids),
     honors(),
@@ -26,9 +26,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
     flairs(),
     recruitCounts(),
   ]);
+  const champOf = (game: string) => champs[LEAGUE_GAMES.findIndex((g) => g === game)] ?? null; // none for Wordle
   // the same flair as the main board, plus the league's own belt
   const standings = Object.fromEntries(
-    LEAGUE_GAMES.map((game, gi) => [
+    LEAGUE_BOARDS.map((game, gi) => [
       game,
       boards[gi].map((t, i) => {
         const mine = h[t.member];
@@ -37,7 +38,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
           name: names[t.member] ?? "Anonymous",
           score: t.score,
           me: t.member === me,
-          leagueChamp: champs[gi]?.playerId === t.member,
+          leagueChamp: champOf(game)?.playerId === t.member,
           champ: mine?.holds.find((b) => b.startsWith(`${game}-`)) ?? null,
           reigns: Object.entries(mine?.reigns ?? {}).filter(([b]) => b.startsWith(`${game}-`)).reduce((a, [, n]) => a + n, 0),
           tier: c[t.member]?.rank ?? "Jobber",

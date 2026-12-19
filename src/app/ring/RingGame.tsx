@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Leaderboard, NextMatch, ShareButton, playerId, track, useSaved } from "@/components/client";
+import { CardMark, Leaderboard, NextMatch, ShareButton, crowdLine, playerId, track, useSaved } from "@/components/client";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
@@ -9,6 +9,7 @@ import { YourRecord } from "@/components/record";
 import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
 import { TonightCurve } from "@/components/TonightCurve";
+import type { Curve } from "@/lib/tonight";
 import { ReplayNav, TonightCard, replayKey, type Replay } from "@/components/Vault";
 import { HINT_AFTER_MISSES, REF_HINT, TAG_HINT, hintedRarity, ringBoardLabel } from "@/lib/scoring";
 import { RING_EMOJI, ringCode, ringMark, sharePath } from "@/lib/share";
@@ -384,6 +385,7 @@ function Picker({
 }
 
 function Results({ day, number, cells, hints, rows, cols, region }: { day: string; number: number; cells: (Filled | null)[]; hints: number[]; rows: Side[]; cols: Side[]; region?: Region }) {
+  const [curve, setCurve] = useState<Curve | null>(null);
   const squares = cells.filter(Boolean).length;
   const scored = cells.map((c, i) => (c ? hintedRarity(c.rarity, hints[i]) : 100));
   const rarity = scored.reduce((a, b) => a + b, 0);
@@ -393,7 +395,7 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
   const rarest = Math.min(...scored.filter((_s, i) => cells[i]));
   const brag = squares > 0 && rarest <= 20 ? `\nRarest pick: ${rarest}% 👀` : "";
   const title = region ? `Immaculate Ring ${REGIONS[region].name}` : "Immaculate Ring";
-  const share = `THE PUSH · ${title} No. ${number}\n${grid}\n${squares}/9 · Rarity ${rarity}${brag}`;
+  const share = `THE PUSH · ${title} No. ${number}\n${grid}\n${squares}/9 · Rarity ${rarity}${brag}${crowdLine(curve)}`;
   const shareProps = {
     game: region ? (`ring${region}` as const) : ("ring" as const),
     text: share,
@@ -409,7 +411,7 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         <div className="num score">{squares}/9</div>
         <div className="sub">Rarity {rarity} · lower is rarer</div>
       </div>
-      <TonightCurve game="ring" region={region} payload={{ cells: cells.map((c) => c?.id ?? null), hints }} />
+      <TonightCurve game="ring" region={region} payload={{ cells: cells.map((c) => c?.id ?? null), hints }} onCurve={setCurve} />
       <ShareButton {...shareProps} />
       <FinishMoment
         storageKey={`push:moment:ring${region ?? ""}:${day}`}
@@ -419,6 +421,7 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         sub={squares === 9 ? `Immaculate · Rarity ${rarity}` : `Rarity ${rarity} · lower is rarer`}
         share={shareProps}
       />
+      {!region && <CardMark game="ring" day={day} line={`Immaculate Ring: ${squares}/9`} />}
       <NextMatch day={day} from={region ? "ringjp" : "ring"} />
       <div className="stack">
         <Leaderboard game="ring" region={region} day={day} payload={{ cells: cells.map((c) => c?.id ?? null), hints, region }} format={ringBoardLabel} />

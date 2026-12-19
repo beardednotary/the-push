@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Plate } from "./Chrome";
-import { notTracked, playerId } from "./client";
+import { notTracked, playerId, useRefCode } from "./client";
 import { signInHref } from "@/lib/redirect";
 import { ringBoardLabel } from "@/lib/scoring";
+import { boardLabel as wordleBoardLabel } from "@/app/wordle/Clues";
 
 function local(key: string): string {
   try {
@@ -45,14 +46,17 @@ interface Room {
   member: boolean;
   owner: boolean;
   roster: { name: string; played: boolean; me: boolean }[];
-  standings: { five: Row[]; ring: Row[] };
+  standings: { wordle: Row[]; five: Row[]; ring: Row[] };
   belts: { five: Belt | null; ring: Belt | null };
 }
 
+// standings in card order; Wordle has no league belt (ties at the top are too common to split)
 const GAMES = [
+  { id: "wordle", title: "Wrestling Wordle", href: "/wordle", format: wordleBoardLabel },
   { id: "five", title: "Daily Five", href: "/five", format: (s: number) => String(s) },
   { id: "ring", title: "Immaculate Ring", href: "/ring", format: ringBoardLabel },
 ] as const;
+const BELT_GAMES = GAMES.filter((g): g is Exclude<(typeof GAMES)[number], { id: "wordle" }> => g.id !== "wordle");
 
 export function LeagueRoom({ code }: { code: string }) {
   const [room, setRoom] = useState<Room | null>(null);
@@ -99,7 +103,7 @@ export function LeagueRoom({ code }: { code: string }) {
           <Plate tone="dark">Tonight&apos;s #1 takes it</Plate>
         </div>
         <div className="league-belts">
-          {GAMES.map((g) => {
+          {BELT_GAMES.map((g) => {
             const b = room.belts[g.id];
             return (
               <div key={g.id} className="holder">
@@ -124,7 +128,8 @@ export function LeagueRoom({ code }: { code: string }) {
           })}
         </div>
         <p className="muted small">
-          When the night ends, the league&apos;s top score in each game holds that belt. A night nobody plays, it stays put.
+          When the night ends, the league&apos;s top Daily Five and Immaculate Ring scores hold those belts. A night nobody plays, it
+          stays put. Wordle is for bragging rights: ties at the top are too common to hang a belt on.
         </p>
       </section>
 
@@ -254,8 +259,8 @@ function JoinDoor({ room, onJoined }: { room: Room; onJoined: () => void }) {
     <div className="remind join">
       <Plate tone="red">You&apos;re invited</Plate>
       <p>
-        <b>Join {room.name}</b> and your nightly Daily Five and Immaculate Ring scores land on this board, with a belt on the
-        line every night. No account needed.
+        <b>Join {room.name}</b> and your nightly Wordle, Daily Five and Immaculate Ring scores land on this board, with belts
+        on the line every night. No account needed.
       </p>
       {room.size >= room.max ? (
         <p className="miss">This league is full.</p>
@@ -275,14 +280,8 @@ function JoinDoor({ room, onJoined }: { room: Room; onJoined: () => void }) {
 /** Copy (or share) the invite. The link carries the sharer's ?by= code, so a friend who
  *  joins and finishes their first game makes the sharer a Promoter. */
 function Invite({ code, name, alone }: { code: string; name: string; alone: boolean }) {
-  const [by, setBy] = useState<string | null>(null);
+  const by = useRefCode();
   const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    fetch("/api/ref", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: playerId() }) })
-      .then((r) => r.json())
-      .then((d) => setBy(d.code ?? null))
-      .catch(() => {});
-  }, []);
   async function share() {
     const url = `${location.origin}/league/${code}${by ? `?by=${by}` : ""}`;
     const text = `Join my league on The Push: ${name}. Nightly wrestling trivia, our own standings, and a belt on the line.`;

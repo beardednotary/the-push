@@ -1,9 +1,11 @@
 // Friend leagues: a private group with its own nightly standings and its own belt.
 // A signed-in player starts one and shares the invite link (/league/CODE); anyone who
 // opens it can join with their player ID. Standings are the main daily boards
-// (lb:five:DAY, lb:ring:DAY) filtered to members. Each night's #1 member in each game
-// holds the league belt, crowned lazily like the real titles (see titles.ts), but
-// anyone in the league is eligible: no sign-in needed, and admins can win.
+// (lb:wordle:DAY, lb:five:DAY, lb:ring:DAY) filtered to members. Each night's #1 member
+// in the Five and the Ring holds that league belt, crowned lazily like the real titles
+// (see titles.ts), but anyone in the league is eligible: no sign-in needed, and admins
+// can win. Wordle gets standings but no belt, like its main board: ties at the top are
+// common, and the board has no fair way to split them.
 import { randomBytes } from "node:crypto";
 import { addDays, todayKey } from "./day";
 import { store } from "./store";
@@ -11,7 +13,11 @@ import type { Game } from "./titles";
 
 export const MAX_MEMBERS = 50;
 export const MAX_LEAGUES = 10;
+/** Games with a league belt. */
 export const LEAGUE_GAMES: Game[] = ["five", "ring"];
+/** Games with league standings, in card order. */
+export const LEAGUE_BOARDS = ["wordle", "five", "ring"] as const;
+export type LeagueBoard = (typeof LEAGUE_BOARDS)[number];
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no 0/o, 1/l/i
 const k = {
@@ -102,7 +108,7 @@ export async function createLeague(owner: string, name: string): Promise<string 
 }
 
 /** One night's league standings: the main board, members only. */
-export async function leagueBoard(code: string, game: Game, day: string, memberIds?: string[]) {
+export async function leagueBoard(code: string, game: LeagueBoard, day: string, memberIds?: string[]) {
   const ids = new Set(memberIds ?? (await members(code)));
   return (await store.all(`lb:${game}:${day}`)).filter((e) => ids.has(e.member));
 }
