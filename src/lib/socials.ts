@@ -7,3 +7,7 @@ export const SOCIALS = [
   { name: "Bluesky", href: "https://bsky.app/profile/playthepush.bsky.social" },
   { name: "X", href: "https://x.com/playthepush" },
 ] as const;
+
+/** The tip jar: a plain link, no third-party widget script. Shown in the footer and after a
+ *  finished card while it's set; empty hides it everywhere. */
+export const SUPPORT_URL = "";

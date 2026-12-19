@@ -5,7 +5,7 @@ import { Ticker } from "@/components/Chrome";
 import { LaunchBadge } from "@/components/LaunchBadge";
 import { Tracking } from "@/components/Tracking";
 import { SITE_DESCRIPTION, pageMeta } from "@/lib/meta";
-import { SOCIALS } from "@/lib/socials";
+import { SOCIALS, SUPPORT_URL } from "@/lib/socials";
 import "./globals.css";
 
 // Self-hosted (src/fonts, OFL) so builds never depend on fetching from Google Fonts.
@@ -55,6 +55,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </a>
             ))}
           </span>
+          {SUPPORT_URL && (
+            <span className="footer-social">
+              Free, no ads.{" "}
+              <a className="gold" href={SUPPORT_URL} target="_blank" rel="noopener">
+                Buy me a coffee
+              </a>
+            </span>
+          )}
         </footer>
         <Ticker />
         <Tracking />

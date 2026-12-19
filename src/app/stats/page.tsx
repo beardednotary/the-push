@@ -209,7 +209,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                       {s["wordle:share"] ?? 0} <span className="muted">of {s["wordle:share_tap"] ?? 0} taps</span>
                     </td>
                     <td>
-                      {s["card:share"] ?? 0} <span className="muted">of {s["card:share_tap"] ?? 0} taps</span>
+                      {s["card:share"] ?? 0} <span className="muted">of {s["card:share_tap"] ?? 0} taps{s["support:tap"] ? ` · coffee taps ${s["support:tap"]}` : ""}</span>
                     </td>
                     <td>
                       {stories} <span className="muted">of {storyTaps} taps</span>
@@ -274,7 +274,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <p className="muted small">
           Players = unique devices that finished a game. Returning = of those, how many first played on an earlier day. New = first night ever; came back = of those new players, how many played again the next day (counted from the day this went live, and filled in a day late). Counts
           began when each column was added; earlier days show zero. Taps = pressed Challenge a friend; shared = actually sent
-          or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Whole card = shared all three results in one post, offered once a player finishes the night&apos;s card. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo; opened = tapped the cut a promo link under the share buttons (since 2026-12-19 it&apos;s optional, no longer a step before every share). Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in. Share arrivals = visits that came in
+          or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Whole card = shared all three results in one post, offered once a player finishes the night&apos;s card; coffee taps = tapped Buy me a coffee on that screen. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo; opened = tapped the cut a promo link under the share buttons (since 2026-12-19 it&apos;s optional, no longer a step before every share). Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in. Share arrivals = visits that came in
           through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
           rejected Ring guesses players said were right. Hints = main Ring Tag in and Ref&apos;s count, and the Five&apos;s 50/50. Replays = past
           Wordles and Rings finished, of started (the last two nights are open to everyone, older ones need sign-in; they count nowhere else), and sign-in taps = signed-out

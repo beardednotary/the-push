@@ -78,6 +78,7 @@ export const STAT_EVENTS = [
   "card:share_tap",
   "card:share",
   "card:arrive",
+  "support:tap", // tapped Buy me a coffee after finishing the card
 ] as const;
 // Also counted, but only by the server (not postable here): "ring:dispute", a player disputing a rejected Ring guess.
 export type StatEvent = (typeof STAT_EVENTS)[number];

@@ -8,6 +8,7 @@ import { promoLines } from "@/lib/promo";
 import { parseResult } from "@/lib/share";
 import { signInHref } from "@/lib/redirect";
 import { puzzleNumber } from "@/lib/day";
+import { SUPPORT_URL } from "@/lib/socials";
 
 export function safeGet(key: string): string | null {
   try {
@@ -459,6 +460,15 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
             Last night&apos;s answers and winners
           </Link>
         </p>
+        {SUPPORT_URL && (
+          <p className="small muted">
+            The Push is free and has no ads.{" "}
+            <a className="gold" href={SUPPORT_URL} target="_blank" rel="noopener" onClick={() => track("support:tap")}>
+              Buy me a coffee
+            </a>{" "}
+            if you&apos;d like to keep the card coming.
+          </p>
+        )}
       </div>
       </>
     );
