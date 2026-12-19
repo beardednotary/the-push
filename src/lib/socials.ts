@@ -10,4 +10,4 @@ export const SOCIALS = [
 
 /** The tip jar: a plain link, no third-party widget script. Shown in the footer and after a
  *  finished card while it's set; empty hides it everywhere. */
-export const SUPPORT_URL = "";
+export const SUPPORT_URL = "https://buymeacoffee.com/dahvio";
