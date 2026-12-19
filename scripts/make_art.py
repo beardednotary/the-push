@@ -59,9 +59,10 @@ def banner():
     x, y = 46, 150
     plate(d, x, y, "THE PUSH", font("Teko.ttf", 104, b"Bold"), WHITE, INK, pad_x=20, pad_y=4)
     y2 = y + 132
-    plate(d, x, y2, "DAILY WRESTLING TRIVIA", font("SairaCondensed-ExtraBold.ttf", 30), GOLD, INK, pad_x=14, pad_y=8)
+    plate(d, x, y2, "DAILY WRESTLING GAMES", font("SairaCondensed-ExtraBold.ttf", 30), GOLD, INK, pad_x=14, pad_y=8)
     tag = font("SairaCondensed-Bold.ttf", 27)
-    for i, line in enumerate(["5 QUESTIONS · 15 SECONDS EACH", "THE IMMACULATE RING", "NEW CARD EVERY NIGHT"]):
+    # tonight's card in running order: Wordle opens
+    for i, line in enumerate(["WRESTLING WORDLE", "5 QUESTIONS · 15 SECONDS EACH", "THE IMMACULATE RING", "NEW CARD EVERY NIGHT"]):
         d.text((x + 4, y2 + 66 + i * 36), line, font=tag, fill=(230, 233, 240))
     return im
 
