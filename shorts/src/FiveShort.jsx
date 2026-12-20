@@ -9,7 +9,7 @@ const LETTERS = ["A", "B", "C", "D"];
 // same repair as repairText in src/lib/cards.ts, for cards frozen before the fix
 const clean = (s) => s.replace(/\s?[\u0080-\u009f]\d\d(?= (?:19|20)\d\d)/g, "").replace(/[\u0080-\u009f]/g, "\u2019");
 
-function Plate({ bg, color, children, style, skew = -14 }) {
+export function Plate({ bg, color, children, style, skew = -14 }) {
   return (
     <div style={{ display: "inline-flex", background: bg, color, transform: `skewX(${skew}deg)`, ...style }}>
       <div style={{ transform: `skewX(${-skew}deg)`, display: "flex", alignItems: "center", gap: 12 }}>{children}</div>
@@ -17,7 +17,7 @@ function Plate({ bg, color, children, style, skew = -14 }) {
   );
 }
 
-const chromeText = {
+export const chromeText = {
   backgroundImage: "linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #b9c2d0 58%, #eef1f5 100%)",
   WebkitBackgroundClip: "text",
   backgroundClip: "text",

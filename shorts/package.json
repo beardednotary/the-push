@@ -2,11 +2,13 @@
   "name": "the-push-shorts",
   "private": true,
   "type": "module",
-  "description": "Daily Five questions from the archive as 9:16 Shorts, rendered with Remotion.",
+  "description": "Daily Five questions and Wrestling Wordle answers as 9:16 Shorts, rendered with Remotion.",
   "scripts": {
     "data": "npx tsx@4.20.6 scripts/export.cts",
     "studio": "remotion studio src/index.jsx",
-    "render": "node scripts/render.mjs"
+    "render": "node scripts/render.mjs",
+    "wordle:data": "npx tsx@4.20.6 wordle/scripts/export.cts",
+    "wordle:render": "node wordle/scripts/render.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",
