@@ -24,9 +24,9 @@ export function Root() {
       width={1080}
       height={1920}
       fps={FPS}
-      durationInFrames={timeline(15, FPS).total}
-      defaultProps={{ q: sample, clockSeconds: 15 }}
-      calculateMetadata={({ props }) => ({ durationInFrames: timeline(props.clockSeconds ?? 15, FPS).total })}
+      durationInFrames={timeline(7, FPS).total}
+      defaultProps={{ q: sample, clockSeconds: 7 }}
+      calculateMetadata={({ props }) => ({ durationInFrames: timeline(props.clockSeconds ?? 7, FPS).total })}
     />
   );
 }

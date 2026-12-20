@@ -23,6 +23,6 @@ loadFont({ family: "Saira Condensed", url: staticFile("fonts/SairaCondensed-Extr
 export function timeline(clockSeconds, fps) {
   const clockStart = 18; // a beat to read the question before the clock runs
   const reveal = clockStart + clockSeconds * fps;
-  const end = reveal + 4 * fps;
-  return { clockStart, reveal, end, total: end + Math.round(2.5 * fps) };
+  const end = reveal + 3 * fps; // the answer and how players split
+  return { clockStart, reveal, end, total: end + 2 * fps }; // short enough to loop: about 12 seconds with a 7-second clock
 }

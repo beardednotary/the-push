@@ -6,7 +6,7 @@
 //   npm run render -- --n 50-62          only those puzzle numbers
 //   npm run render -- --pick all --n 62  every question from No. 62
 //   npm run render -- --id rumble:1988m  one question by its id (comma-separate several)
-//   npm run render -- --clock 10         a 10-second clock instead of 15
+//   npm run render -- --clock 10         a 10-second clock instead of 7
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,7 +23,7 @@ for (let i = 2; i < process.argv.length; i++) {
   if (a.startsWith("--")) args[a.slice(2)] = process.argv[i + 1]?.startsWith("--") ? true : process.argv[++i] ?? true;
 }
 const limit = Number(args.limit ?? 14);
-const clockSeconds = Number(args.clock ?? 15);
+const clockSeconds = Number(args.clock ?? 7); // the game gives 15; a Short has to move faster
 const minAnswers = Number(args["min-answers"] ?? 15);
 
 const dataFile = join(shorts, "data", "cards.json");
@@ -72,7 +72,8 @@ const clean = (s) => s.replace(/\s?[\u0080-\u009f]\d\d(?= (?:19|20)\d\d)/g, "").
 const posts = [];
 
 for (const q of chosen) {
-  const inputProps = { q, clockSeconds };
+  // a percentage from a handful of players isn't worth claiming on screen
+  const inputProps = { q: q.total >= minAnswers ? q : { ...q, pctCorrect: null }, clockSeconds };
   const composition = await selectComposition({ serveUrl, id: "FiveShort", inputProps, browserExecutable });
   const file = `${q.n}-q${q.index + 1}-${slug(clean(q.prompt))}.mp4`;
   await renderMedia({
@@ -88,7 +89,7 @@ for (const q of chosen) {
   console.log(`  ${file}`);
 
   const prompt = clean(q.prompt);
-  const hook = q.total >= minAnswers ? `Only ${q.pctCorrect}% of players got this one. ` : "";
+  const hook = q.total < minAnswers ? "" : q.pctCorrect <= 25 ? `Only ${q.pctCorrect}% of players got this one. ` : q.pctCorrect <= 50 ? `${100 - q.pctCorrect}% of players got this one wrong. ` : "";
   posts.push(
     [
       `## ${file}`,
@@ -96,7 +97,7 @@ for (const q of chosen) {
       `**Title:** ${prompt.length > 91 ? `${prompt.slice(0, 90).trimEnd()}…` : prompt} #shorts`,
       "",
       "**Description:**",
-      `${hook}From Daily Five No. ${q.n} on The Push: five wrestling trivia questions, ${clockSeconds} seconds each, new every night at midnight ET. Play free at ${SITE}`,
+      `${hook}From Daily Five No. ${q.n} on The Push: five wrestling trivia questions, 15 seconds each, new every night at midnight ET. Play free at ${SITE}`,
       "",
       "#wrestling #prowrestling #wrestlingtrivia #wwe #aew",
       "",

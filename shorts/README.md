@@ -1,6 +1,6 @@
 # The Push: Shorts
 
-Daily Five questions from the archive as 1080x1920 Shorts (about 22 seconds): the question, the 15-second clock with the big 3-2-1, the reveal with how players answered, then the end card. Same look as the site (docs/DESIGN.md), with a tick, a 3-2-1 beep, a reveal sting and an end hit for sound.
+Daily Five questions from the archive as 1080x1920 Shorts (about 12 seconds, short enough to loop): the question, a 7-second clock with the big 3-2-1, the reveal with how players answered, then the end card. Same look as the site (docs/DESIGN.md), with a tick, a 3-2-1 beep, a reveal sting and an end hit for sound.
 
 It has its own package.json so Remotion never touches the Next.js build. Every file is .jsx, .mjs or .cts, which the root tsconfig's `**/*.ts(x)` pattern skips.
 
@@ -22,9 +22,11 @@ The first render downloads Remotion's headless Chrome. Rendering takes about a m
 - `--n 50-62`: only these puzzle numbers
 - `--pick hardest | latest | all`: hardest needs player stats; latest takes one question a night, newest first
 - `--id rumble:1988m,classic:118709`: specific questions
-- `--clock 10`: a shorter clock, if people swipe away during the 15 seconds
+- `--clock 10`: a longer clock than the default 7 seconds (the game itself gives 15)
 
 ## The "Only 14% of players got this" hook
+
+The opening plate says "Only N%" when a quarter or fewer got it, "N% got it wrong" when up to half did, and "7 seconds: can you get it?" otherwise.
 
 `npm run data` reads each night's frozen card and answer tallies from Upstash. Copy the REST URL and the read-only token from the Upstash console (your database > REST API) into `shorts/.env`, which git ignores:
 

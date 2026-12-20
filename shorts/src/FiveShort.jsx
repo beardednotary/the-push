@@ -1,5 +1,5 @@
 // One Daily Five question as a 9:16 Short, in the site's "Broadcast" look (docs/DESIGN.md):
-// question up front, 15-second clock with the big 3-2-1, answer reveal with how players
+// question up front, a short clock with the big 3-2-1, answer reveal with how players
 // answered, then the end card. Everything sits inside the area YouTube, Reels and TikTok
 // leave clear: nothing below ~1460px or under the buttons on the right.
 import { AbsoluteFill, Html5Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
@@ -45,14 +45,18 @@ export function FiveShort({ q, clockSeconds = 15 }) {
 
   const pct = (o) => (hasStats && q.total ? Math.round((100 * q.picks[o]) / q.total) : null);
   // The hook is the first thing a scroller sees, so it's big and on screen from frame 0:
-  // a plate with the number, and the rest of the line stacked beside it.
+  // a plate with the number, and the rest of the line stacked beside it. "Only 40%" undersells it,
+  // so "only" is kept for a quarter or less; up to half, it's how many got it wrong.
   const hard = hasStats && q.pctCorrect <= 50;
+  const brutal = hasStats && q.pctCorrect <= 25;
   const hook = revealed
     ? hasStats
       ? { big: `${q.pctCorrect}%`, small: ["GOT IT", "RIGHT"], bg: hard ? C.red : C.green, fg: hard ? "#ffffff" : C.ink }
       : { big: "ANSWER", small: ["DID YOU", "GET IT?"], bg: C.green, fg: C.ink }
-    : hard
+    : brutal
       ? { big: `ONLY ${q.pctCorrect}%`, small: ["OF PLAYERS", "GOT THIS"], bg: C.gold, fg: C.ink }
+      : hard
+      ? { big: `${100 - q.pctCorrect}%`, small: ["OF PLAYERS", "GOT IT WRONG"], bg: C.red, fg: "#ffffff" }
       : { big: `${clockSeconds} SECONDS`, small: ["CAN YOU", "GET IT?"], bg: C.gold, fg: C.ink };
   const revealPop = spring({ frame: frame - T.reveal, fps, config: { damping: 14, stiffness: 160 } });
 
@@ -204,7 +208,7 @@ export function FiveShort({ q, clockSeconds = 15 }) {
       )}
 
       {/* end card */}
-      {frame >= T.end && <EndCard frame={frame - T.end} fps={fps} clockSeconds={clockSeconds} />}
+      {frame >= T.end && <EndCard frame={frame - T.end} fps={fps} />}
 
       {/* sound: a tick a second, beeps for 3-2-1, a sting on the reveal, a hit on the end card */}
       {Array.from({ length: clockSeconds }, (_, s) => (
@@ -222,7 +226,7 @@ export function FiveShort({ q, clockSeconds = 15 }) {
   );
 }
 
-function EndCard({ frame, fps, clockSeconds }) {
+function EndCard({ frame, fps }) {
   const p = interpolate(frame, [0, 9], [100, 0], { extrapolateRight: "clamp" });
   const up = (d) => {
     const s = spring({ frame: frame - d, fps, config: { damping: 200 }, durationInFrames: 12 });
@@ -239,7 +243,7 @@ function EndCard({ frame, fps, clockSeconds }) {
           <br />
           DAILY FIVE
         </div>
-        <div style={{ ...up(10), fontWeight: 700, fontSize: 40, color: C.text }}>5 QUESTIONS · {clockSeconds} SECONDS EACH · FREE</div>
+        <div style={{ ...up(10), fontWeight: 700, fontSize: 40, color: C.text }}>5 QUESTIONS · 15 SECONDS EACH · FREE</div>
         <div style={{ ...up(14), marginTop: 30 }}>
           <Plate bg="#ffffff" color={C.ink} style={{ fontFamily: FONT.teko, fontWeight: 700, fontSize: 116, lineHeight: 1, padding: "16px 44px 4px" }}>
             PLAYTHEPUSH.COM
