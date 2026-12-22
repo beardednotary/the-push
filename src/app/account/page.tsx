@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
@@ -8,7 +9,7 @@ import { YourLeagues } from "@/components/league";
 import { store } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Account · The Push", robots: { index: false } };
+export const metadata: Metadata = pageMeta("/account", "Account · The Push", undefined, { robots: { index: false } });
 
 export default async function AccountPage() {
   const session = await auth();

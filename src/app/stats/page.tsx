@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import { notFound, redirect } from "next/navigation";
 import { FLAIR, flairs, setFlair } from "@/lib/flair";
 import { auth } from "@/auth";
@@ -18,7 +19,7 @@ const SOCIAL_TIME: Record<SocialGame, string> = { wordle: "9am", five: "1pm", ri
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // the Instagram button waits for Instagram to fetch the image
-export const metadata: Metadata = { title: "Stats · The Push", robots: { index: false, follow: false } };
+export const metadata: Metadata = pageMeta("/stats", "Stats · The Push", undefined, { robots: { index: false, follow: false } });
 
 // Only for emails listed in ADMIN_EMAILS. Everyone else gets a 404.
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "–");

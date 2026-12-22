@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import { Bug, Plate } from "@/components/Chrome";
 import { categoryHref, longName } from "@/lib/grid";
@@ -29,6 +31,7 @@ export default function GridGuide() {
 
   return (
     <>
+      <JsonLd data={pageLd("/grid", "Wrestling grid guide", "Every Immaculate Ring category, its exact rule, and every wrestler who fits each pair of categories.", "CollectionPage")} />
       <Bug>
         <Plate tone="dark">Grid guide</Plate>
       </Bug>

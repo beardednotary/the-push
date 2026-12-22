@@ -5,6 +5,7 @@ import { TonightList } from "@/components/TonightList";
 import { jsonLd } from "@/lib/archive";
 import { prettyDay, puzzleNumber, todayKey } from "@/lib/day";
 import { SITE_DESCRIPTION } from "@/lib/meta";
+import { PUSH_ORG } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ const SITE = {
   alternateName: "Play The Push",
   url: "https://playthepush.com/",
   description: SITE_DESCRIPTION,
-  publisher: { "@type": "Organization", name: "DahVio Studios", url: "https://dahvio.com" },
+  publisher: PUSH_ORG,
 };
 
 export default function Home() {

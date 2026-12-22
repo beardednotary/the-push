@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { gameLd } from "@/lib/schema";
 import { pageMeta } from "@/lib/meta";
 import { GameAbout } from "@/components/GameAbout";
 import { puzzleNumber, todayKey } from "@/lib/day";
@@ -14,6 +16,7 @@ export default async function RingPage() {
   const side = ({ id, label, detail }: { id: string; label: string; detail: string }) => ({ id, label, detail });
   return (
     <>
+      <JsonLd data={gameLd("/ring", "Immaculate Ring", "A daily wrestling grid: name a wrestler who fits each row and column. Nine squares, nine guesses, rarer picks score higher.")} />
       <RingGame key={day} day={day} number={puzzleNumber(day)} rows={grid.rows.map(side)} cols={grid.cols.map(side)} />
       <GameAbout game="ring" />
     </>

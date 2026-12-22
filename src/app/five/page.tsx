@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { gameLd } from "@/lib/schema";
 import { pageMeta } from "@/lib/meta";
 import { GameAbout } from "@/components/GameAbout";
 import { puzzleNumber, todayKey } from "@/lib/day";
@@ -13,6 +15,7 @@ export default async function FivePage() {
   const day = todayKey();
   return (
     <>
+      <JsonLd data={gameLd("/five", "Daily Five", "Five wrestling trivia questions, fifteen seconds each, with a nightly leaderboard.")} />
       <FiveGame key={day} day={day} number={puzzleNumber(day)} questions={publicQuestions(await fiveCard(day))} />
       <GameAbout game="five" />
     </>

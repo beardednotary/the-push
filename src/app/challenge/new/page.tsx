@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { gameLd } from "@/lib/schema";
 import { Bug, Plate } from "@/components/Chrome";
 import { CreateChallenge } from "@/components/challenge";
 import { TAUNTS } from "@/lib/challenge";
@@ -13,6 +15,7 @@ export const metadata: Metadata = pageMeta(
 export default function NewChallengePage() {
   return (
     <>
+      <JsonLd data={gameLd("/challenge/new", "Make your own Wrestling Wordle", "Pick a mystery wrestler and send the link: friends get eight guesses to name them.")} />
       <Bug live={false}>
         <Plate tone="red">Book a match</Plate>
       </Bug>

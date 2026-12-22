@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import { notFound } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
 import { VaultPitch } from "@/components/Vault";
@@ -22,7 +23,7 @@ function load(raw: string) {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { n } = load((await params).n);
   // the answer page is the one for search; this is the game
-  return { title: `Replay Wrestling Wordle No. ${n} · The Push`, robots: { index: false } };
+  return pageMeta(`/wordle/replay/${n}`, `Replay Wrestling Wordle No. ${n} · The Push`, undefined, { robots: { index: false } });
 }
 
 // the answer never ships with the page: guesses are checked by /api/wordle/replay

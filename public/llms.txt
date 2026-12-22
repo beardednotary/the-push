@@ -1,0 +1,28 @@
+# The Push
+
+> The Push (playthepush.com) is a free set of daily pro wrestling games: a wrestling grid (Immaculate Ring), Wrestling Wordle and a five-question trivia quiz (Daily Five). A new card goes up every night at midnight Eastern. No account or ads are needed to play.
+
+The games cover WWE, WCW, ECW, TNA, NXT, AEW and, in Immaculate Ring Japan, puroresu (IWGP, Triple Crown, GHC, G1 Climax). Match results come from CAGEMATCH, used with permission, via the Ringside Wrestling Archive, plus Wikidata and Wikipedia championship lists. The Push is not affiliated with any promotion. It is made by DahVio Studios (https://dahvio.com).
+
+## Games
+
+- [Immaculate Ring](https://playthepush.com/ring): the daily wrestling grid. Name a wrestler who fits each row and column; nine squares, nine guesses, rarer picks score higher.
+- [Immaculate Ring Japan](https://playthepush.com/ring/japan): the same grid with puroresu categories.
+- [Wrestling Wordle](https://playthepush.com/wordle): guess the mystery wrestler in eight tries; each guess shows promotions, era, world titles and more.
+- [Daily Five](https://playthepush.com/five): five wrestling trivia questions, fifteen seconds each, with a leaderboard.
+- [Make your own Wrestling Wordle](https://playthepush.com/challenge/new): pick a wrestler and send the link to friends.
+- [Poll of the night](https://playthepush.com/poll): a nightly wrestling fan poll.
+
+## Answers and reference
+
+- [Yesterday's answers](https://playthepush.com/yesterday): the last night's Wordle answer, Daily Five answers and full Immaculate Ring answer key.
+- [Archive](https://playthepush.com/archive): one answer page per night for every past Wordle, Ring and Daily Five.
+- [Wrestling grid guide](https://playthepush.com/grid): every grid category, its exact rule, and every wrestler who fits each pair of categories.
+- [Wrestler profiles](https://playthepush.com/wrestler): titles, promotions, factions and eras for the best-known wrestlers, with the past cards they answered.
+- [Championships](https://playthepush.com/titles): daily and weekly title histories for The Push's players.
+- [Polls](https://playthepush.com/polls): every past fan poll and how the votes fell.
+
+## Optional
+
+- [Sitemap](https://playthepush.com/sitemap.xml): every indexable page, including each night's answer pages, grid categories and wrestler profiles.
+- [Privacy](https://playthepush.com/privacy)

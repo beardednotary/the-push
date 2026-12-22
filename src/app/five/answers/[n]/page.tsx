@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const answers = questions.map((q) => q.options[q.answer]).join(", ");
   return pageMeta(
     `/five/answers/${n}`,
-    `Daily Five No. ${n} answers: ${clip(questions[0].prompt, 60)}`,
+    `Daily Five No. ${n} answers: ${clip(questions[0].prompt, 60)} · The Push`,
     clip(`Answers to Daily Five No. ${n} (${datedDay(day)}), five wrestling trivia questions: ${answers}. Every question, every option, and how players did.`, 300),
   );
 }

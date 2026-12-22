@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
@@ -6,7 +7,7 @@ import { EmailFlag } from "@/components/RemindMe";
 import { confirmEmail, stopEmail } from "@/lib/emailRemind";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Email reminders · The Push", robots: { index: false, follow: false } };
+export const metadata: Metadata = pageMeta("/remind", "Email reminders · The Push", undefined, { robots: { index: false, follow: false } });
 
 // Where the reminder emails' links land. Confirming and unsubscribing each take a tap on a
 // button, not just opening the link, so mail scanners that open links can't do either.

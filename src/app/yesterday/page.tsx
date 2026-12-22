@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import { Bug, Plate } from "@/components/Chrome";
 import { addDays, prettyDay, puzzleNumber, todayKey } from "@/lib/day";
@@ -32,6 +34,7 @@ export default async function YesterdayPage() {
   if (number < 1 || !questions || !grid) {
     return (
       <>
+        <JsonLd data={pageLd("/yesterday", "Yesterday's answers", "Yesterday's Wrestling Wordle answer, Daily Five answers and the full Immaculate Ring answer key.")} />
         <Bug>
           <Plate tone="dark">Yesterday</Plate>
         </Bug>
@@ -55,6 +58,7 @@ export default async function YesterdayPage() {
 
   return (
     <>
+      <JsonLd data={pageLd("/yesterday", "Yesterday's answers", "Yesterday's Wrestling Wordle answer, Daily Five answers and the full Immaculate Ring answer key.")} />
       <Bug>
         <Plate tone="dark">Yesterday · No. {number}</Plate>
       </Bug>

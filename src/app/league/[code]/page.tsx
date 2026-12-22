@@ -12,7 +12,7 @@ type Params = { code: string };
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const code = cleanCode((await params).code);
   const league = code ? await getLeague(code) : null;
-  if (!league) return { title: "League · The Push", robots: { index: false } };
+  if (!league) return pageMeta("/league", "League · The Push", undefined, { robots: { index: false } });
   return pageMeta(
     `/league/${league.code}`,
     `Join ${league.name} on The Push`,

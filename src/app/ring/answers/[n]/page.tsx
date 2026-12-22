@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { n, day, grid } = await load((await params).n);
   return pageMeta(
     `/ring/answers/${n}`,
-    `Immaculate Ring No. ${n} answers: ${grid.rows[0].label} × ${grid.cols[0].label} …`,
+    `Immaculate Ring No. ${n} answers: ${grid.rows[0].label} × ${grid.cols[0].label} … · The Push`,
     `Every answer to Immaculate Ring No. ${n} (${datedDay(day)}), the daily wrestling grid. Rows: ${labels(grid.rows)}. Columns: ${labels(grid.cols)}. Most-picked wrestlers for all nine squares.`,
   );
 }

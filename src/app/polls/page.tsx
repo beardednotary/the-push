@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import { Bug, Plate } from "@/components/Chrome";
 import { datedDay } from "@/lib/archive";
@@ -17,6 +19,7 @@ export default async function PollsPage() {
   const polls = await pastPolls();
   return (
     <>
+      <JsonLd data={pageLd("/polls", "Wrestling polls", "Every nightly fan poll on The Push and how the votes fell.", "CollectionPage")} />
       <Bug>
         <Plate tone="dark">Polls</Plate>
       </Bug>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signIn, signInEnabled, signInOptions } from "@/auth";
@@ -6,7 +7,7 @@ import { Bug, Plate } from "@/components/Chrome";
 import { safeNext } from "@/lib/redirect";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Sign in · The Push", robots: { index: false } };
+export const metadata: Metadata = pageMeta("/signin", "Sign in · The Push", undefined, { robots: { index: false } });
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string; callbackUrl?: string }> }) {
   const { sent, error, callbackUrl } = await searchParams;

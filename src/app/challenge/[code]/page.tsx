@@ -11,8 +11,9 @@ export const dynamic = "force-dynamic";
 type Params = { code: string };
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const c = await getChallenge((await params).code);
-  if (!c) return { title: "Challenge · The Push", robots: { index: false } };
+  const code = (await params).code;
+  const c = await getChallenge(code);
+  if (!c) return pageMeta(`/challenge/${encodeURIComponent(code)}`, "Challenge · The Push", undefined, { robots: { index: false } });
   const from = await creatorName(c);
   return pageMeta(`/challenge/${c.code}`, `${from}'s Wrestling Wordle challenge · The Push`, `"${tauntOf(c)}" Name the mystery wrestler in eight guesses.`, {
     robots: { index: false, follow: true },

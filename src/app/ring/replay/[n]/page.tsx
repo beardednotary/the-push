@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import { notFound } from "next/navigation";
 import { Bug, Plate } from "@/components/Chrome";
 import { VaultPitch } from "@/components/Vault";
@@ -20,7 +21,7 @@ function load(raw: string) {
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { n } = load((await params).n);
-  return { title: `Replay Immaculate Ring No. ${n} · The Push`, robots: { index: false } };
+  return pageMeta(`/ring/replay/${n}`, `Replay Immaculate Ring No. ${n} · The Push`, undefined, { robots: { index: false } });
 }
 
 // only the row and column labels ship; guesses are checked by /api/ring/replay

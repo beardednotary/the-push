@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import { auth, signInEnabled } from "@/auth";
 import { Bug, Plate } from "@/components/Chrome";
@@ -7,7 +8,7 @@ import { MAX_LEAGUES, MAX_MEMBERS } from "@/lib/leagues";
 import { signInHref } from "@/lib/redirect";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Start a league · The Push", robots: { index: false } };
+export const metadata: Metadata = pageMeta("/league/new", "Start a league · The Push", undefined, { robots: { index: false } });
 
 export default async function NewLeaguePage() {
   // starting a league needs an account (joining one doesn't); local dev without auth keys skips this

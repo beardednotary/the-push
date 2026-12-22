@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
@@ -21,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function PollPage() {
   return (
     <>
+      <JsonLd data={pageLd("/poll", "Poll of the night", "A wrestling fan poll every night. Vote and see how everyone picked.", "WebPage")} />
       <Bug>
         <Plate tone="dark">Poll</Plate>
       </Bug>

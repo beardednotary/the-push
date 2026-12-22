@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { gameLd } from "@/lib/schema";
 import { pageMeta } from "@/lib/meta";
 import { GameAbout } from "@/components/GameAbout";
 import { puzzleNumber, todayKey } from "@/lib/day";
@@ -16,6 +18,7 @@ export default function WordlePage() {
   const day = todayKey();
   return (
     <>
+      <JsonLd data={gameLd("/wordle", "Wrestling Wordle", "Guess the mystery wrestler in eight tries. Every guess shows promotions, era, world titles and more.")} />
       <WordleGame key={day} day={day} number={puzzleNumber(day)} />
       <GameAbout game="wordle" />
     </>

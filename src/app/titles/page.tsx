@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import { Bug, Plate } from "@/components/Chrome";
 import { prettyDay, puzzleNumber } from "@/lib/day";
@@ -8,7 +10,7 @@ import { BELTS, CHAMPIONSHIPS_START, ensureCrowned, reigns, results, type Belt, 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta(
   "/titles",
-  "Championships · The Push",
+  "Championships: daily and weekly title belts for wrestling trivia · The Push",
   "The Push title histories: daily and weekly champions of the Daily Five and the Immaculate Ring.",
 );
 
@@ -27,6 +29,7 @@ export default async function TitlesPage() {
 
   return (
     <>
+      <JsonLd data={pageLd("/titles", "Championships", "Daily and weekly title histories for the Daily Five and the Immaculate Ring.", "WebPage")} />
       <Bug>
         <Plate tone="dark">Championships</Plate>
       </Bug>
