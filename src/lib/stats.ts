@@ -17,6 +17,8 @@ export const STAT_EVENTS = [
   "ringjp:finish",
   "ringjp:share",
   "ringjp:share_tap",
+  "wordle:view", // opened tonight's Wordle without having guessed yet
+  "wordle:starter", // made the first guess with a one-tap starter instead of searching
   "wordle:start",
   "wordle:finish",
   "wordle:share",

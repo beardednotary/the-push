@@ -11,6 +11,7 @@ import { disputeGroups, settleDispute, undoAccept } from "@/lib/disputes";
 import { acceptFix, dismissFix, reviewFixes, syncRepoTags } from "@/lib/fixes";
 import { sheetHookOn } from "@/lib/sheet";
 import { pollFor, pollsLeft, writeIns } from "@/lib/polls";
+import { signInHref } from "@/lib/redirect";
 import { readStats } from "@/lib/stats";
 import { SOCIAL_LABEL, socialPosts, type SocialGame } from "@/lib/social";
 import { store } from "@/lib/store";
@@ -21,12 +22,12 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60; // the Instagram button waits for Instagram to fetch the image
 export const metadata: Metadata = pageMeta("/stats", "Stats · The Push", undefined, { robots: { index: false, follow: false } });
 
-// Only for emails listed in ADMIN_EMAILS. Everyone else gets a 404.
+// Only for emails listed in ADMIN_EMAILS. Signed-out visitors sign in first.
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "–");
 
 export default async function StatsPage({ searchParams }: { searchParams: Promise<{ flair?: string; fix?: string; ig?: string }> }) {
   const session = await auth();
-  if (!session?.user) notFound();
+  if (!session?.user) redirect(signInHref("/stats"));
   if (!isAdmin(session.user.email)) {
     // signed in but not on the list: say which address to add (only ever shows the viewer their own email)
     return (
@@ -202,7 +203,14 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                     <td>
                       {s["ring:share"] ?? 0} <span className="muted">of {s["ring:share_tap"] ?? 0} taps</span>
                     </td>
-                    <td>{wordle}</td>
+                    <td>
+                      {wordle}
+                      {(s["wordle:view"] ?? 0) > 0 && (
+                        <span className="muted">
+                          {" "}of {s["wordle:view"]} views {pct(wordle, s["wordle:view"] ?? 0)} · starter {s["wordle:starter"] ?? 0}
+                        </span>
+                      )}
+                    </td>
                     <td>
                       {s["wordle:finish"] ?? 0} <span className="muted">{pct(s["wordle:finish"] ?? 0, wordle)}</span>
                     </td>
@@ -273,7 +281,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           </table>
         </div>
         <p className="muted small">
-          Players = unique devices that finished a game. Returning = of those, how many first played on an earlier day. New = first night ever; came back = of those new players, how many played again the next day (counted from the day this went live, and filled in a day late). Counts
+          Players = unique devices that finished a game. Wordle started shows how many of the visitors who opened tonight&apos;s Wordle without a guess yet made one, and how many of those first guesses were a one-tap starter. Returning = of those, how many first played on an earlier day. New = first night ever; came back = of those new players, how many played again the next day (counted from the day this went live, and filled in a day late). Counts
           began when each column was added; earlier days show zero. Taps = pressed Challenge a friend; shared = actually sent
           or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Whole card = shared all three results in one post, offered once a player finishes the night&apos;s card; coffee taps = tapped Buy me a coffee on that screen. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo; opened = tapped the cut a promo link under the share buttons (since 2026-12-19 it&apos;s optional, no longer a step before every share). Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in. Share arrivals = visits that came in
           through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =

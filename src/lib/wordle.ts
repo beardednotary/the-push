@@ -3,7 +3,7 @@
 // The answer stays on the server until the game is over.
 import data from "../../data/generated/ring.json";
 import { addDays, todayKey } from "./day";
-import { getWrestler, type Wrestler } from "./ring";
+import { getWrestler, wrestlerByName, type Wrestler } from "./ring";
 import { hashString, mulberry32 } from "./rng";
 import { store } from "./store";
 
@@ -219,3 +219,27 @@ export async function pastWordle(day: string): Promise<Wrestler> {
 
 /** Whether a night had a Wordle (it launched after the rest of the card). */
 export const hadWordle = (day: string) => day >= WORDLE_LAUNCH;
+
+// Names anyone who's watched wrestling knows, for a first guess when the search box is empty.
+const STARTERS = [
+  "John Cena", "The Rock", "Stone Cold Steve Austin", "The Undertaker", "Roman Reigns", "Randy Orton", "CM Punk",
+  "Hulk Hogan", "Triple H", "Rey Mysterio", "Edge", "Seth Rollins", "Cody Rhodes", "Kenny Omega", "Shawn Michaels",
+  "Bret Hart", "Chris Jericho", "Kurt Angle", "Batista", "Becky Lynch", "Charlotte Flair", "Trish Stratus", "Rhea Ripley", "Bianca Belair",
+];
+
+/** Three well-known first guesses for a night (one of them a woman), never the answer. */
+export function starters(day: string, answerId: number): { id: number; name: string }[] {
+  const known = STARTERS.map((n) => wrestlerByName(n)).filter((w): w is Wrestler => !!w && w.id !== answerId);
+  const rand = mulberry32(hashString(`starters:${day}`));
+  const shuffled = [...known].sort(() => rand() - 0.5);
+  const woman = shuffled.find((w) => w.g === "f");
+  const men = shuffled.filter((w) => w.g !== "f").slice(0, woman ? 2 : 3);
+  return [...men, ...(woman ? [woman] : [])].map((w) => ({ id: w.id, name: w.name }));
+}
+
+/** A made-up guess for "how it works": one real row, so the colors explain themselves. */
+export function exampleRow(day: string): Row | null {
+  const guess = wrestlerByName("John Cena");
+  const answer = wrestlerByName("Chris Jericho"); // a mix: gold promotions, both arrows, a green, a miss
+  return guess && answer ? clueRow(guess, answer, day) : null;
+}

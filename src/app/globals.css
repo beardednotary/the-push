@@ -614,3 +614,22 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .tonight-streak { margin: 0 0 6px; color: var(--text-2); }
 
 .yesterday-wordle { font-size: 20px; margin: 4px 0 0; }
+
+/* ---------- wordle: the first screen (starters, an example row, folded rules) ---------- */
+.wd-lead { font-family: var(--font-display); text-transform: uppercase; font-size: 30px; line-height: 1; letter-spacing: 0.02em; margin: 4px 0 14px; color: var(--gold); }
+.wd-starters { margin: -4px 0 22px; }
+.wd-starters .caps { margin: 0 0 8px; color: var(--text-2); }
+.wd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wd-chip { background: var(--plate); color: var(--gold); border: 1px solid var(--gold); font: inherit; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; font-size: 15px; padding: 10px 14px; transform: skewX(-10deg); cursor: pointer; }
+.wd-chip:hover, .wd-chip:focus-visible { background: var(--gold); color: var(--ink); }
+.wd-chip:disabled { opacity: 0.5; cursor: wait; }
+.wd-example { margin: 0 0 18px; }
+.wd-example-lead { color: var(--text-2); margin: 0 0 10px; }
+.wd-example .wd-board { margin: 0; }
+.wd-key { color: var(--text-2); font-size: 14px; margin: 8px 0 0; }
+.wd-key b { color: var(--text); font-weight: 800; }
+.wd-key b.g { color: var(--green); }
+.wd-key b.y { color: var(--gold); }
+.wd-how { margin: 0 0 24px; }
+.wd-how summary { cursor: pointer; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: 14px; }
+.wd-how .rules { margin-top: 12px; }

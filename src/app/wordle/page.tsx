@@ -4,6 +4,7 @@ import { gameLd } from "@/lib/schema";
 import { pageMeta } from "@/lib/meta";
 import { GameAbout } from "@/components/GameAbout";
 import { puzzleNumber, todayKey } from "@/lib/day";
+import { exampleRow, starters, wordleAnswer } from "@/lib/wordle";
 import WordleGame from "./WordleGame";
 
 export const dynamic = "force-dynamic";
@@ -14,12 +15,14 @@ export const metadata: Metadata = pageMeta(
 );
 
 // the answer never ships with the page: guesses are checked by /api/wordle/guess
-export default function WordlePage() {
+// (starters leave the answer out, which only tells a player three names it isn't)
+export default async function WordlePage() {
   const day = todayKey();
+  const answer = await wordleAnswer(day);
   return (
     <>
       <JsonLd data={gameLd("/wordle", "Wrestling Wordle", "Guess the mystery wrestler in eight tries. Every guess shows promotions, era, world titles and more.")} />
-      <WordleGame key={day} day={day} number={puzzleNumber(day)} />
+      <WordleGame key={day} day={day} number={puzzleNumber(day)} starters={starters(day, answer.id)} example={exampleRow(day)} />
       <GameAbout game="wordle" />
     </>
   );

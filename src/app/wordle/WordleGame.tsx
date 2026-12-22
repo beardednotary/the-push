@@ -35,7 +35,21 @@ export interface ChallengeGame {
   from: string; // the creator's ring name
 }
 
-export default function WordleGame({ day, number, replay, challenge }: { day: string; number: number; replay?: Replay; challenge?: ChallengeGame }) {
+export default function WordleGame({
+  day,
+  number,
+  replay,
+  challenge,
+  starters,
+  example,
+}: {
+  day: string;
+  number: number;
+  replay?: Replay;
+  challenge?: ChallengeGame;
+  starters?: Found[]; // tonight's one-tap first guesses (live game only)
+  example?: Row | null; // a sample row for "how it works"
+}) {
   // replays and challenges save apart from the live game and post to their own endpoints
   const key = challenge ? `push:challenge:${challenge.code}` : replay ? replayKey("wordle", number) : `push:wordle:${day}`;
   const [saved, save, loaded] = useSaved<Saved>(key, START);
@@ -43,6 +57,12 @@ export default function WordleGame({ day, number, replay, challenge }: { day: st
   const start = challenge ? "challenge:start" : replay ? "wordle:replay_start" : "wordle:start";
   const finish = challenge ? "challenge:finish" : replay ? "wordle:replay_finish" : "wordle:finish";
   const live = !replay && !challenge;
+  const fresh = loaded && !saved.rows.length && !saved.answer;
+  // a visitor who hasn't guessed yet: counted so /stats can show views against starts
+  useEffect(() => {
+    if (live && fresh) track("wordle:view");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
   if (!loaded) return <Bug live={live} />;
   const over = !!saved.answer;
   const left = GUESSES - saved.rows.length;
@@ -96,14 +116,30 @@ export default function WordleGame({ day, number, replay, challenge }: { day: st
             </div>
           )}
         </div>
+        {live && fresh && <p className="wd-lead">Who&apos;s tonight&apos;s mystery wrestler?</p>}
         {!over && <Search used={saved.rows.map((r) => r.id)} onGuess={guess} />}
+        {fresh && starters && starters.length > 0 && <Starters starters={starters} onGuess={guess} />}
         <div className="wd-board" aria-live="polite">
           {saved.rows.length > 0 && <ClueHeads />}
           {saved.rows.map((r, i) => (
             <ClueRow key={r.id} row={r} n={i + 1} />
           ))}
         </div>
+        {fresh && example && (
+          <div className="wd-example">
+            <p className="wd-example-lead">Each guess shows how close you are. Example: the answer is Chris Jericho, and you guess John Cena.</p>
+            <div className="wd-board">
+              <ClueHeads />
+              <ClueRow row={example} label="Example" />
+            </div>
+            <p className="wd-key">
+              <b className="g">Green</b> match · <b className="y">Gold</b> close · <b>▲▼</b> answer is later, earlier, more or fewer
+            </p>
+          </div>
+        )}
         {!over && (
+          <details className="wd-how">
+            <summary>How it works</summary>
           <ul className="rules">
             <li><b>Name the mystery wrestler</b> in eight guesses. {challenge ? `${challenge.from} picked this one.` : "A new one every night."}</li>
             <li><b>Green</b> is a match. <b>Gold</b> is close: some of the same promotions, or some of the same big wins.</li>
@@ -111,6 +147,7 @@ export default function WordleGame({ day, number, replay, challenge }: { day: st
             <li><b>Promotions</b> light up green where the answer worked too. <b>RR</b> won the Royal Rumble, <b>WM</b> main-evented WrestleMania, <b>AEW</b> main-evented an AEW pay-per-view.</li>
             <li><b>World titles</b> counts WWE, World Heavyweight, Universal, WCW, ECW and AEW world titles held.</li>
           </ul>
+          </details>
         )}
         {!over && challenge && <p className="replay-note">A fan-made challenge: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
         {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
@@ -124,6 +161,36 @@ export default function WordleGame({ day, number, replay, challenge }: { day: st
         {over && live && <Results day={day} number={number} rows={saved.rows} answer={saved.answer!} tapped={!!saved.tapped} />}
       </main>
     </>
+  );
+}
+
+/** One-tap first guesses, for a visitor staring at an empty search box. */
+function Starters({ starters, onGuess }: { starters: Found[]; onGuess: (hit: Found) => Promise<string | null> }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  return (
+    <div className="wd-starters">
+      <p className="caps">Not sure? Start with a star</p>
+      <div className="wd-chips">
+        {starters.map((s) => (
+          <button
+            key={s.id}
+            className="wd-chip"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              track("wordle:starter");
+              const e = await onGuess(s);
+              setBusy(false);
+              if (e) setErr(e);
+            }}
+          >
+            {s.name}
+          </button>
+        ))}
+      </div>
+      {err && <div className="miss">{err}</div>}
+    </div>
   );
 }
 
@@ -153,7 +220,7 @@ function Search({ used, onGuess }: { used: number[]; onGuess: (hit: Found) => Pr
       <input
         ref={input}
         className="search"
-        placeholder="Search wrestlers"
+        placeholder="Search any wrestler"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
