@@ -8,11 +8,15 @@ import { exampleRow, starters, wordleAnswer } from "@/lib/wordle";
 import WordleGame from "./WordleGame";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = pageMeta(
-  "/wordle",
-  "Wrestling Wordle: guess the wrestler · The Push",
-  "Guess the mystery wrestler in eight tries. Every guess shows promotions, era, world titles and more. New wrestler every night.",
-);
+export const metadata: Metadata = {
+  ...pageMeta(
+    "/wordle",
+    "Wrestling Wordle: guess the wrestler · The Push",
+    "Guess the mystery wrestler in eight tries. Every guess shows promotions, era, world titles and more. New wrestler every night.",
+  ),
+  // Alldle listing ownership: one code per game, read from that game's own page
+  verification: { other: { "alldle-verify": "oxtj05nOQltGIo7pGnjMc6vii2YY3nYi" } },
+};
 
 // the answer never ships with the page: guesses are checked by /api/wordle/guess
 // (starters leave the answer out, which only tells a player three names it isn't)

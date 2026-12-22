@@ -8,7 +8,11 @@ import { ringCard } from "@/lib/cards";
 import RingGame from "./RingGame";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = pageMeta("/ring", "Immaculate Ring: the daily wrestling grid game · The Push", "A daily wrestling grid: name a wrestler who fits each row and column. Nine squares, nine guesses, rarer picks score higher. New grid every night.");
+export const metadata: Metadata = {
+  ...pageMeta("/ring", "Immaculate Ring: the daily wrestling grid game · The Push", "A daily wrestling grid: name a wrestler who fits each row and column. Nine squares, nine guesses, rarer picks score higher. New grid every night."),
+  // Alldle listing ownership: one code per game, read from that game's own page
+  verification: { other: { "alldle-verify": "yINUNvcwm9tukLhJqiKvz5PesjPVZDwk" } },
+};
 
 export default async function RingPage() {
   const day = todayKey();

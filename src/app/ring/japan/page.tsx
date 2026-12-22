@@ -8,7 +8,11 @@ import { ringCard } from "@/lib/cards";
 import RingGame from "../RingGame";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = pageMeta("/ring/japan", "Immaculate Ring Japan: the daily puroresu grid · The Push", "The Immaculate Ring for puroresu fans: IWGP, Triple Crown, GHC, G1 Climax and more. New grid every night.");
+export const metadata: Metadata = {
+  ...pageMeta("/ring/japan", "Immaculate Ring Japan: the daily puroresu grid · The Push", "The Immaculate Ring for puroresu fans: IWGP, Triple Crown, GHC, G1 Climax and more. New grid every night."),
+  // Alldle listing ownership: one code per game, read from that game's own page
+  verification: { other: { "alldle-verify": "LIwQPQ5aR6frHENxl6wnOAIsgPRmFIhF" } },
+};
 
 export default async function RingJapanPage() {
   const day = todayKey();
