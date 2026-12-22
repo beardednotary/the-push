@@ -32,7 +32,8 @@ export const metadata: Metadata = {
   ...pageMeta("/", "The Push: daily wrestling games (grid, Wordle and trivia)"),
   openGraph: { title: "The Push", description: SITE_DESCRIPTION, url: "/", siteName: "The Push", type: "website" },
   // directory ownership checks
-  verification: { other: { "alldle-verify": "oxtj05nOQltGIo7pGnjMc6vii2YY3nYi" } },
+  // (alldle gives one code per listed game; every page carries them all)
+  verification: { other: { "alldle-verify": ["oxtj05nOQltGIo7pGnjMc6vii2YY3nYi", "yINUNvcwm9tukLhJqiKvz5PesjPVZDwk"] } },
 };
 
 export const viewport: Viewport = { themeColor: "#07080b" };
