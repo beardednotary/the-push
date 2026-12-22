@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: { title: "The Push", description: SITE_DESCRIPTION, url: "/", siteName: "The Push", type: "website" },
   // directory ownership checks
   // (alldle gives one code per listed game; every page carries them all)
-  verification: { other: { "alldle-verify": ["oxtj05nOQltGIo7pGnjMc6vii2YY3nYi", "yINUNvcwm9tukLhJqiKvz5PesjPVZDwk"] } },
+  verification: { other: { "alldle-verify": ["oxtj05nOQltGIo7pGnjMc6vii2YY3nYi", "yINUNvcwm9tukLhJqiKvz5PesjPVZDwk", "CyqXISN8heZO3F0WrUhXfOiJ1DmPsDJs"] } },
 };
 
 export const viewport: Viewport = { themeColor: "#07080b" };
