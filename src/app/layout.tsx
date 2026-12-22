@@ -31,6 +31,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://playthepush.com"),
   ...pageMeta("/", "The Push: daily wrestling games (grid, Wordle and trivia)"),
   openGraph: { title: "The Push", description: SITE_DESCRIPTION, url: "/", siteName: "The Push", type: "website" },
+  // directory ownership checks
+  verification: { other: { "alldle-verify": "oxtj05nOQltGIo7pGnjMc6vii2YY3nYi" } },
 };
 
 export const viewport: Viewport = { themeColor: "#07080b" };
