@@ -104,6 +104,30 @@ FACTIONS = {
     "undisputedEra": ("Undisputed Era", "the Undisputed Era"),
     "lij": ("Los Ingobernables", "Los Ingobernables de Japón"),
 }
+# Every faction a wrestler was in, for Wrestling Wordle's faction clue (src/lib/wordle.ts), most
+# famous first: a guess shows its first one. Only the grid ids above can become grid squares.
+WORDLE_FACTIONS = [
+    ("horsemen", "Four Horsemen"), ("nwo", "nWo"), ("dx", "DX"), ("bloodline", "Bloodline"), ("shield", "The Shield"),
+    ("evolution", "Evolution"), ("judgmentDay", "Judgment Day"), ("bulletClub", "Bullet Club"), ("elite", "The Elite"),
+    ("nexus", "Nexus"), ("wyatt", "Wyatt Family"), ("ministry", "Ministry"), ("hartFoundation", "Hart Foundation"),
+    ("corporation", "Corporation"), ("nation", "Nation"), ("authority", "The Authority"),
+    ("newDay", "New Day"), ("undisputedEra", "Undisputed Era"), ("innerCircle", "Inner Circle"),
+    ("hurtBusiness", "Hurt Business"), ("darkOrder", "Dark Order"), ("bcc", "BCC"), ("jas", "JAS"),
+    ("pinnacle", "Pinnacle"), ("lij", "Ingobernables"), ("chaos", "Chaos"), ("suzukiGun", "Suzuki-gun"),
+    ("unitedEmpire", "United Empire"), ("heenanFamily", "Heenan Family"), ("milliondollar", "Million Dollar"),
+    ("dungeonOfDoom", "Dungeon of Doom"), ("dangerousAlliance", "Dangerous Alliance"), ("brood", "The Brood"),
+    ("rightToCensor", "RTC"), ("legacyStable", "Legacy"), ("spiritSquad", "Spirit Squad"),
+    ("ses", "SES"), ("corre", "The Corre"), ("mainEventMafia", "Main Event Mafia"),
+    ("fortune", "Fortune"), ("immortal", "Immortal"), ("acesEights", "Aces & Eights"), ("mexicools", "Mexicools"),
+    ("imperium", "Imperium"), ("retribution", "Retribution"), ("diamondMine", "Diamond Mine"),
+    ("alphaAcademy", "Alpha Academy"), ("houseOfBlack", "House of Black"), ("donCallis", "Callis Family"),
+    ("deathTriangle", "Death Triangle"), ("kingdom", "The Kingdom"), ("damageCtrl", "Damage CTRL"),
+    ("legado", "Legado"), ("wyattSicks", "Wyatt Sicks"), ("lwo", "LWO"),
+    ("filthyAnimals", "Filthy Animals"), ("club", "The Club"), ("flock", "The Flock"),
+    ("leagueOfNations", "League of Nations"),
+]
+FACTION_RANK = {fid: i for i, (fid, _) in enumerate(WORDLE_FACTIONS)}
+FACS = collections.defaultdict(set)  # root -> faction ids, filled by add_name_lists
 # a team linked as one article on a member list
 FACTION_TEAMS = {"The Young Bucks": ["Matt Jackson", "Nick Jackson"]}
 # short forms of a real first name that still count as the real name (Randy Orton is Randal Orton)
@@ -567,6 +591,7 @@ def main():
 
     # ---- beyond the ring: Wikidata facts ------------------------------------
     wd_names, wd_taken, wd_matched = add_wikidata_tags(members, wrestlers, display, aliases, tags, report)
+    debut = add_infobox(members, wrestlers, display, aliases, wd_matched, total_n, report)
     unmatched = add_title_lists(members, wrestlers, display, aliases, wd_names, tags, report)
     add_name_lists(members, wrestlers, display, aliases, wd_names, tags, report)
     add_ppv_stipulations(members, wrestlers, display, aliases, wd_names, wd_matched, tags, report)
@@ -605,8 +630,14 @@ def main():
             continue
         aka = sorted(a for a in aliases[root] if a and name_key(a) != name_key(display[root]))
         pool.append({"id": int(root), "name": display[root], "aka": aka[:8], "g": gender.get(root, ""),
-                     "tags": sorted(t), "pop": ppv_n[root] * 3 + total_n[root]})
+                     "tags": sorted(t), "pop": ppv_n[root] * 3 + total_n[root],
+                     **({"f": sorted(FACS[root], key=FACTION_RANK.get)} if FACS.get(root) else {}),
+                     **({"y": debut[root]} if root in debut else {})})
     pool += scene_people(unmatched, wd_taken, pool, report)
+    for p in pool:  # scene people from Wikidata carry their Wikidata number in the id
+        q = f"Q{p['id'] - 1_000_000_000}" if 1_000_000_000 <= p["id"] < 3_000_000_000 else None
+        if q and "y" not in p and INFOBOX.get(q, {}).get("debut"):
+            p["y"] = INFOBOX[q]["debut"]
     add_legacy(pool, report)
     add_single_names(pool, report)
     # the tags sheet again, now over everyone (scene people from Wikipedia included)
@@ -657,7 +688,12 @@ def main():
                  **({"scene": SCENE[c[0]]} if c[0] in SCENE else {})} for c in CRITERIA if c[0] not in dropped]
 
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "ring.json").write_text(json.dumps({"criteria": criteria, "wrestlers": pool}, separators=(",", ":"),
+    # every other dataset id of a person points at their id, so picks and answers saved under
+    # an id that a later merge folded in still find them (Fernando is Epico since Dec 2026)
+    in_pool = {p["id"] for p in pool}
+    moved = {int(i): int(root) for root, ids in members.items() if int(root) in in_pool for i in ids if i != root}
+    report.append(f"- moved ids (merged into another id): {len(moved)}")
+    (OUT / "ring.json").write_text(json.dumps({"criteria": criteria, "factions": WORDLE_FACTIONS, "moved": moved, "wrestlers": pool}, separators=(",", ":"),
                                               ensure_ascii=False), encoding="utf-8")
 
     name_at = era_namer(era_names, display, wrestlers)
@@ -721,6 +757,42 @@ def add_title_lists(members, wrestlers, display, aliases, wd_names, tags, report
     return unknown
 
 
+INFOBOX = {}  # qid -> Wikipedia infobox facts (data/raw/infobox.json)
+
+
+def add_infobox(members, wrestlers, display, aliases, wd_matched, total_n, report):
+    """Debut years from Wikipedia infoboxes (scripts/fetch_infobox.py), for Wordle's era clue,
+    and a review list of people the archive keeps under two ids: an infobox whose ring names
+    point to two or more of our people (Místico is also Sin Cara). Merges stay manual
+    (data/curation/merges.csv): ring names are shared (two men wrestled as Sin Cara)."""
+    path = RAW.parent / "infobox.json"
+    if not path.exists():
+        report.append("- Infobox: data/raw/infobox.json missing (run scripts/fetch_infobox.py); era clue uses archive decades only")
+        return {}
+    INFOBOX.update(json.loads(path.read_text(encoding="utf-8")))
+    debut = {root: INFOBOX[q]["debut"] for root, q in wd_matched.items() if q and INFOBOX.get(q, {}).get("debut")}
+    report.append(f"- Infobox: {len(INFOBOX)} articles; debut years for {len(debut)} matched people")
+    by_key = names_index(members, wrestlers, display, aliases, {})
+    owner = {q: root for root, q in wd_matched.items() if q}
+    groups = set()
+    for q, box in INFOBOX.items():
+        found = set()
+        for n in box.get("names", []):
+            roots = by_key.get(name_key(n), set())
+            if len(roots) == 1:
+                found |= roots
+        if q in owner:
+            found.add(owner[q])
+        # another Wikidata person's id is someone else, not a gimmick of this one
+        found = {r for r in found if wd_matched.get(r) in (None, q)}
+        if len(found) > 1 and max(total_n[r] for r in found) >= 150:
+            groups.add(tuple(sorted(found, key=lambda r: -total_n[r])))
+    shown = sorted(groups, key=lambda g: -max(total_n[r] for r in g))
+    report.append(f"- REVIEW: one person under several ids? ({len(shown)}; add real ones to data/curation/merges.csv): "
+                  + "; ".join(" = ".join(f"{display[r]} ({total_n[r]})" for r in g) for g in shown))
+    return debut
+
+
 def names_index(members, wrestlers, display, aliases, wd_names):
     """name key -> people: every ring name, alias, archive real name and Wikidata name."""
     by_key = collections.defaultdict(set)
@@ -764,7 +836,8 @@ def add_name_lists(members, wrestlers, display, aliases, wd_names, tags, report)
         report.append("- Factions: data/raw/factions.json missing (run scripts/fetch_factions.py)")
         return
     for fid, fac in json.loads(path.read_text(encoding="utf-8")).items():
-        if fid not in CRITERION_IDS:
+        if fid not in FACTION_RANK:
+            report.append(f"- Faction {fid}: not in WORDLE_FACTIONS, skipped")
             continue
         hits, missed = set(), []
         for article, _ in fac["members"]:
@@ -775,6 +848,9 @@ def add_name_lists(members, wrestlers, display, aliases, wd_names, tags, report)
                 else:
                     missed.append(name)
         for root in hits:
+            FACS[root].add(fid)
+            if fid not in FACTIONS:  # grid factions only (ids like "legacy" also name other criteria)
+                continue
             tags[root].add(fid)
             CHECKS.append((FACTIONS[fid][0], [display[root]], f"Was a member of {FACTIONS[fid][1]}", f"Wikipedia: {fac['page']}"))
         report.append(f"- Faction {fid}: {len(hits)} matched ({'; '.join(sorted(display[r] for r in hits))}); "

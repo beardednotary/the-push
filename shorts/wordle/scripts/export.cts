@@ -43,8 +43,8 @@ async function frozen(day: string): Promise<number | null> {
 interface Criterion { id: string; group: string; family: string; label: string; count: number }
 const CRITERIA = new Map((data.criteria as Criterion[]).map((c) => [c.id, c]));
 const clean = (s: string) => s.replace(/\u00ad/g, "");
-const ERA = ["d1980s", "d1990s", "d2000s", "d2010s", "d2020s"];
-const DECADE = ["the '80s", "the '90s", "the 2000s", "the 2010s", "the 2020s"];
+const ERA = ["d1950s", "d1960s", "d1970s", "d1980s", "d1990s", "d2000s", "d2010s", "d2020s"];
+const DECADE = ["the '50s", "the '60s", "the '70s", "the '80s", "the '90s", "the 2000s", "the 2010s", "the 2020s"];
 const PROMOS: [string, string][] = [["wwe", "WWE"], ["nxt", "NXT"], ["wcw", "WCW"], ["ecw", "ECW"], ["tna", "TNA"], ["aew", "AEW"]];
 // how a fact reads on its own, as a clue
 const phrase = (c: Criterion) => {
@@ -58,7 +58,10 @@ export interface Clue { kind: string; text: string }
 
 function clues(w: Wrestler): Clue[] {
   const tags = new Set(w.tags);
-  const era = ERA.findIndex((e) => tags.has(e));
+  // the Wikipedia debut year when it's earlier than the archive's first decade (same rule as the game)
+  const archive = ERA.findIndex((e) => tags.has(e));
+  const debut = w.y ? Math.max(0, Math.min(ERA.length - 1, Math.floor((w.y - 1950) / 10))) : -1;
+  const era = archive < 0 ? debut : debut < 0 ? archive : Math.min(archive, debut);
   const promos = PROMOS.filter(([id]) => tags.has(id)).map(([, label]) => label);
   // everything else they have, most common first, so the rarest (most telling) fact comes last
   const rest = w.tags
@@ -66,7 +69,7 @@ function clues(w: Wrestler): Clue[] {
     .filter((c): c is Criterion => !!c && c.group !== "promotion" && c.group !== "era")
     .sort((a, b) => b.count - a.count);
   const out: Clue[] = [];
-  out.push({ kind: "era", text: era >= 0 ? `First wrestled in ${DECADE[era]}` : "Era unknown" });
+  out.push({ kind: "era", text: era >= 0 ? `Debuted in ${DECADE[era]}` : "Era unknown" });
   out.push({ kind: "promotion", text: promos.length ? promos.join(" · ") : "Never in WWE, WCW, ECW, TNA or AEW" });
   // three spread from common to rare, rarest last
   const at = (f: number) => rest[Math.min(rest.length - 1, Math.floor(f * (rest.length - 1)))];

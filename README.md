@@ -24,6 +24,8 @@ pip install kagglehub
 python scripts/fetch_ringside.py      # downloads ~360 MB into data/raw/ (git-ignored)
 python scripts/fetch_wikidata.py      # life outside the ring (acting, sports, birthplace) into data/raw/ (git-ignored)
 python scripts/fetch_titles.py        # Wikipedia champion and tournament-winner lists (US, Japan, Mexico)
+python scripts/fetch_factions.py      # faction members from Wikipedia (grid factions + Wordle's faction clue)
+python scripts/fetch_infobox.py       # debut year and ring names from each wrestler's Wikipedia infobox (Wordle's era clue)
 python scripts/import_ringside.py     # writes data/generated/{ring,trivia}.json + REPORT.md
 npx tsx scripts/check-puzzles.ts      # simulates a year of daily puzzles
 ```

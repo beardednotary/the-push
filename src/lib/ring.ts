@@ -21,6 +21,10 @@ export interface Wrestler {
   g: string;
   tags: string[];
   pop: number;
+  /** every faction they were in, most famous first (Wikipedia; Wordle's faction clue) */
+  f?: string[];
+  /** debut year, from their Wikipedia infobox */
+  y?: number;
 }
 export interface Grid {
   rows: Criterion[];
@@ -33,6 +37,11 @@ export const GUESSES = 9;
 const CRITERIA = data.criteria as Criterion[];
 const WRESTLERS = data.wrestlers as Wrestler[];
 const BY_ID = new Map(WRESTLERS.map((w) => [w.id, w]));
+// ids folded into another person by a merge: saved picks and answers still find them
+for (const [old, id] of Object.entries((data as { moved?: Record<string, number> }).moved ?? {})) {
+  const w = BY_ID.get(id);
+  if (w && !BY_ID.has(Number(old))) BY_ID.set(Number(old), w);
+}
 const BY_CRITERION = new Map(CRITERIA.map((c) => [c.id, c]));
 
 // A cell is only fair if enough recognizable names fit it.

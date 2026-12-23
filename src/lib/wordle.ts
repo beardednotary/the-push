@@ -14,13 +14,20 @@ const NO_REPEAT_DAYS = 90;
 
 export const PROMOS = ["wwe", "nxt", "wcw", "ecw", "tna", "aew"] as const;
 export const PROMO_LABEL: Record<string, string> = { wwe: "WWE", nxt: "NXT", wcw: "WCW", ecw: "ECW", tna: "TNA", aew: "AEW" };
-const ERAS = ["d1980s", "d1990s", "d2000s", "d2010s", "d2020s"];
-const ERA_LABEL = ["'80s", "'90s", "'00s", "'10s", "'20s"];
+const ERAS = ["d1950s", "d1960s", "d1970s", "d1980s", "d1990s", "d2000s", "d2010s", "d2020s"];
+const ERA_LABEL = ["'50s", "'60s", "'70s", "'80s", "'90s", "'00s", "'10s", "'20s"];
+/** The decade they started: the Wikipedia debut year, or the first decade the archive has them
+ *  wrestling (which misses indie, Japanese and Mexican years), whichever is earlier. */
+function eraOf(w: Wrestler, t: Set<string>): number {
+  const archive = ERAS.findIndex((e) => t.has(e));
+  if (!w.y) return archive;
+  const debut = Math.max(0, Math.min(ERAS.length - 1, Math.floor((w.y - 1950) / 10)));
+  return archive < 0 ? debut : Math.min(archive, debut);
+}
 export const WORLD = ["wweChamp", "whc", "universal", "wcwChamp", "ecwChamp", "aewChamp"];
-export const FACTIONS: [string, string][] = [
-  ["nwo", "nWo"], ["dx", "DX"], ["horsemen", "Horsemen"], ["judgmentDay", "Judgment Day"],
-  ["bulletClub", "Bullet Club"], ["elite", "The Elite"], ["nexus", "Nexus"], ["ministry", "Ministry"],
-];
+/** Every faction the clue knows, most famous first (scripts/import_ringside.py WORDLE_FACTIONS). */
+export const FACTIONS = data.factions as [string, string][];
+const FACTION_LABEL = new Map(FACTIONS);
 
 // Stars only: names most players know (the same bar as the Ring's stars).
 const POOL = (data.wrestlers as Wrestler[]).filter((w) => w.pop >= 500).sort((a, b) => a.id - b.id);
@@ -28,7 +35,7 @@ const POOL = (data.wrestlers as Wrestler[]).filter((w) => w.pop >= 500).sort((a,
 /** One wrestler's clue values, in column order. */
 export interface Profile {
   promos: string[]; // ids from PROMOS
-  era: number; // index into ERA_LABEL: the first decade they wrestled in our data; -1 unknown
+  era: number; // index into ERA_LABEL: the decade they started (eraOf); -1 unknown
   gender: "M" | "F";
   world: number; // how many of the six world titles (WWE, World Heavyweight, Universal, WCW, ECW, AEW)
   big: { rr: boolean; wm: boolean; aew: boolean }; // Royal Rumble winner, WrestleMania main event, AEW PPV main event
@@ -42,11 +49,11 @@ export function profile(w: Wrestler, day = todayKey()): Profile {
   const t = new Set(w.tags);
   return {
     promos: PROMOS.filter((p) => t.has(p)),
-    era: ERAS.findIndex((e) => t.has(e)),
+    era: eraOf(w, t),
     gender: w.g === "f" ? "F" : "M",
     world: WORLD.filter((x) => t.has(x)).length,
     big: { rr: t.has("rumble"), wm: t.has("wmMain"), aew: day >= AEW_MAIN_FROM && t.has("aewPpvMain") },
-    factions: FACTIONS.filter(([id]) => t.has(id)).map(([, label]) => label),
+    factions: (w.f ?? []).map((id) => FACTION_LABEL.get(id) ?? id),
   };
 }
 
@@ -204,7 +211,7 @@ export function profileLines(w: Wrestler, day = todayKey()): string[] {
   const p = profile(w, day);
   return [
     `Promotions: ${p.promos.map((x) => PROMO_LABEL[x]).join(", ") || "none"}`,
-    `Era (first decade wrestled): ${eraLabel(p.era)}`,
+    `Era (decade they debuted): ${eraLabel(p.era)}`,
     `Gender: ${p.gender}`,
     `World titles (WWE, World Heavyweight, Universal, WCW, ECW, AEW): ${p.world}${p.world ? ` (${WORLD.filter((x) => w.tags.includes(x)).join(", ")})` : ""}`,
     `Rumble winner: ${p.big.rr ? "yes" : "no"} · WrestleMania main event: ${p.big.wm ? "yes" : "no"} · AEW PPV main event: ${p.big.aew ? "yes" : "no"}`,

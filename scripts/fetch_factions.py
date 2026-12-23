@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data/raw/factions.json"
-UA = "ThePushDataBot/1.0 (https://playthepush.com; ray@dahvio.com)"
+UA = "ThePushDataBot/1.0 (https://playthepush.com)"
 
 # Ring criterion id -> Wikipedia article
 PAGES = {
@@ -36,6 +36,50 @@ PAGES = {
     "ministry": "Ministry of Darkness",
     "undisputedEra": "The Undisputed Era",
     "lij": "Los Ingobernables de Japón",
+    # Wordle only (src/lib/wordle.ts): too few well-known members for a grid square
+    "darkOrder": "The Dark Order",
+    "hurtBusiness": "The Hurt Syndicate",  # The Hurt Business in WWE
+    "pinnacle": "The Pinnacle (professional wrestling)",
+    "newDay": "The New Day (professional wrestling)",
+    "corporation": "The Corporation (professional wrestling)",
+    "nation": "Nation of Domination",
+    "brood": "The Brood (professional wrestling)",
+    "authority": "The Authority (professional wrestling)",
+    "legacyStable": "The Legacy (professional wrestling)",
+    "spiritSquad": "Spirit Squad",
+    "ses": "Straight Edge Society",
+    "corre": "The Corre",
+    "imperium": "Imperium (professional wrestling)",
+    "retribution": "Retribution (professional wrestling)",
+    "diamondMine": "Diamond Mine (professional wrestling)",
+    "alphaAcademy": "Alpha Academy",
+    "houseOfBlack": "House of Black",
+    "bcc": "Death Riders (professional wrestling)",  # the Blackpool Combat Club, renamed
+    "jas": "Jericho Appreciation Society",
+    "donCallis": "Don Callis Family",
+    "deathTriangle": "Death Triangle",
+    "kingdom": "The Kingdom (professional wrestling)",
+    "mainEventMafia": "Main Event Mafia",
+    "fortune": "Fortune (professional wrestling)",
+    "acesEights": "Aces & Eights",
+    "immortal": "Immortal (professional wrestling)",
+    "dangerousAlliance": "The Dangerous Alliance",
+    "rightToCensor": "Right to Censor",
+    "mexicools": "Mexicools",
+    "heenanFamily": "The Heenan Family",
+    "milliondollar": "The Million Dollar Corporation",
+    "dungeonOfDoom": "Dungeon of Doom",
+    "damageCtrl": "Damage CTRL",
+    "legado": "Legado del Fantasma",
+    "wyattSicks": "The Wyatt Sicks",
+    "chaos": "Chaos (professional wrestling)",
+    "suzukiGun": "Suzuki-gun",
+    "unitedEmpire": "United Empire",
+    "lwo": "Latino World Order",
+    "leagueOfNations": "League of Nations (professional wrestling)",
+    "filthyAnimals": "The Filthy Animals",
+    "club": "The O.C. (professional wrestling)",
+    "flock": "The Flock (professional wrestling)",
 }
 INFOBOX_FIELDS = r"(former_|current_|original_)?(members?|leaders?|leadership)\d*"
 SECTION = r"members|roster|membership"
