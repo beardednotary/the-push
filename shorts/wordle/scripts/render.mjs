@@ -73,7 +73,7 @@ for (const a of chosen) {
       `**Title:** Can you name this wrestler in 5 clues? #shorts`,
       "",
       "**Description:**",
-      `Five clues, one wrestler. Which clue did you get it on? From Wrestling Wordle No. ${a.n} on The Push: a new mystery wrestler every night at midnight ET, 8 guesses. Play free at ${SITE}`,
+      `Five clues, one wrestler. Which clue did you get it on? From Wrestling Wordle No. ${a.n} on The Push: a new mystery wrestler every night at midnight ET, 8 guesses. Play free: https://${SITE}/wordle?utm_source=youtube&utm_medium=shorts`,
       "",
       "#wrestling #prowrestling #wrestlingtrivia #wwe #aew",
       "",

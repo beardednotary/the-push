@@ -100,3 +100,6 @@ export function headline(r: SharedResult) {
     ? `${r.score} on Daily Five No. ${r.number}${r.untimed ? " (untimed)" : ""}`
     : `${r.squares}/9 on Immaculate Ring No. ${r.number}`;
 }
+
+/** utm_source values on our own posts and profile links (lib/social.ts, the Shorts, the IG bio). */
+export const SOCIAL_SOURCES = ["bluesky", "x", "youtube", "instagram", "reddit", "discord"] as const;

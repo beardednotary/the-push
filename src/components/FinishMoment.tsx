@@ -2,7 +2,7 @@
 // The ring announcer moment: once per game per night, the final score gets its own
 // spotlight before the results page, with the challenge button front and center.
 import { useEffect, useState } from "react";
-import { ShareButton } from "./client";
+import { CrowdRank, ShareButton } from "./client";
 import { RemindMe } from "./RemindMe";
 
 interface Props {
@@ -12,9 +12,10 @@ interface Props {
   of?: number; // shown as "/9" after the score
   sub: string;
   share: Parameters<typeof ShareButton>[0];
+  crowd?: { of: number; better: number | null } | null; // tonight's curve, once it's in
 }
 
-export function FinishMoment({ storageKey, label, score, of, sub, share }: Props) {
+export function FinishMoment({ storageKey, label, score, of, sub, share, crowd = null }: Props) {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(0);
 
@@ -65,7 +66,8 @@ export function FinishMoment({ storageKey, label, score, of, sub, share }: Props
           {of !== undefined && <small>/{of}</small>}
         </div>
         <div className="moment-sub">{sub}</div>
-        <ShareButton {...share} promo={false} />
+        <CrowdRank curve={crowd} />
+        <ShareButton {...share} extras={false} />
         <RemindMe compact />
         <button className="moment-skip" onClick={() => setOpen(false)}>
           See full results

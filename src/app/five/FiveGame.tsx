@@ -1,12 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CardMark, Leaderboard, NextMatch, ShareButton, crowdLine, notTracked, track, useSaved } from "@/components/client";
+import { CardMark, CrowdRank, Leaderboard, NextMatch, ShareButton, crowdLine, notTracked, track, useSaved } from "@/components/client";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
-import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
-import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
 import { Follow } from "@/components/Follow";
 import { TonightCurve } from "@/components/TonightCurve";
@@ -254,9 +252,10 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
           <div className="sub">
             Out of {max} · {right} of 5 right{untimed ? " · untimed" : ""}
           </div>
+          <CrowdRank curve={curve} />
         </div>
-        {!untimed && <TonightCurve game="five" payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} onCurve={setCurve} />}
         <ShareButton {...shareProps} />
+        <RemindMe />
         <FinishMoment
           storageKey={`push:moment:five:${day}`}
           label={`Daily Five · No. ${number}`}
@@ -264,6 +263,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
           of={max}
           sub={`${right} of 5 right${untimed ? " · untimed" : ""}`}
           share={shareProps}
+          crowd={curve}
         />
         <ol className="recap">
           {questions.map((q, i) => {
@@ -286,6 +286,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
         </ol>
         <CardMark game="five" day={day} line={`Daily Five: ${total}/${max}${untimed ? " (untimed)" : ""}`} />
         <NextMatch day={day} from="five" />
+        {!untimed && <TonightCurve game="five" payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} onCurve={setCurve} />}
         <div className="stack">
           {untimed ? (
             <p className="muted">Untimed games aren&apos;t ranked. Ring the bell tomorrow to race the clock for the leaderboard.</p>
@@ -294,10 +295,7 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
           )}
         </div>
         <YourRecord />
-        {!untimed && <LeagueLink />}
         <Follow />
-        <RemindMe />
-        <SignInPitch day={day} />
         <Poll />
       </main>
     </>

@@ -160,11 +160,12 @@ export function RemindMe({ compact = false }: { compact?: boolean }) {
     if (state === "on" || (emailOn && !emailInstead)) return null;
     return (
       <div className="remind-offer">
-        <p>{streak >= 2 ? `Day ${streak} streak. Don't lose it: get a nudge tomorrow.` : "Want a nudge when tomorrow's card drops?"}</p>
+        <p>{streak >= 2 ? `Day ${streak} streak. Don't lose it.` : "New card at midnight ET"}</p>
+        <p className="remind-why">Get a nudge so you don&apos;t miss it.</p>
         <div className="remind-choices">
           {!noPush && (
             <button className="cta ghost" onClick={turnOn} disabled={state === "working"}>
-              <span>{state === "working" ? "One sec" : "🔔 Notification"}</span>
+              <span>{state === "working" ? "One sec" : "🔔 Notify me"}</span>
             </button>
           )}
           {emailInstead ? (

@@ -1,6 +1,6 @@
 // Posts the daily social posts to Bluesky with an app password (BLUESKY_HANDLE, BLUESKY_APP_PASSWORD;
 // secrets, set in Vercel). Plain XRPC calls, no SDK. Each game once a day, at its own time (vercel.json).
-import { socialPost, type SocialGame } from "./social";
+import { socialPost, tagged, type SocialGame } from "./social";
 import { store } from "./store";
 import { todayKey } from "./day";
 
@@ -13,7 +13,7 @@ function facets(text: string, link: string) {
   const byteAt = (i: number) => enc.encode(text.slice(0, i)).length;
   const shown = link.replace("https://", "");
   const at = text.indexOf(shown);
-  if (at >= 0) out.push({ index: { byteStart: byteAt(at), byteEnd: byteAt(at + shown.length) }, features: [{ $type: "app.bsky.richtext.facet#link", uri: link }] });
+  if (at >= 0) out.push({ index: { byteStart: byteAt(at), byteEnd: byteAt(at + shown.length) }, features: [{ $type: "app.bsky.richtext.facet#link", uri: tagged(link, "bluesky") }] });
   for (const m of text.matchAll(/#(\w+)/g)) {
     const i = m.index ?? 0;
     out.push({ index: { byteStart: byteAt(i), byteEnd: byteAt(i + m[0].length) }, features: [{ $type: "app.bsky.richtext.facet#tag", tag: m[1] }] });

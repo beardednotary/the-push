@@ -103,9 +103,26 @@ const CROWD_MIN = 10;
 
 /** The brag for a share: "Better than 86% of tonight's players", once the crowd is big enough and
  *  the player beat at least half of it. Empty otherwise. Starts with a newline. */
+/** The player's crowd rank once enough people have finished, and only when it's a brag (top half). */
+export function crowdRank(curve: { of: number; better: number | null } | null): number | null {
+  if (!curve || curve.better === null || curve.of < CROWD_MIN || curve.better < 50) return null;
+  return curve.better;
+}
+
 export function crowdLine(curve: { of: number; better: number | null } | null): string {
-  if (!curve || curve.better === null || curve.of < CROWD_MIN || curve.better < 50) return "";
-  return `\nBetter than ${curve.better}% of tonight's players`;
+  const r = crowdRank(curve);
+  return r === null ? "" : `\nBetter than ${r}% of tonight's players`;
+}
+
+/** "Better than 74% of tonight's players", right under the score. */
+export function CrowdRank({ curve }: { curve: { of: number; better: number | null } | null }) {
+  const r = crowdRank(curve);
+  if (r === null) return null;
+  return (
+    <div className="crowd-rank">
+      Better than <b>{r}%</b> of tonight&apos;s players
+    </div>
+  );
 }
 
 /** The post-game share: two routes, Challenge a friend (the result text plus a link whose preview is
@@ -114,7 +131,9 @@ export function crowdLine(curve: { of: number; better: number | null } | null): 
  *  promo step: a backstage interview graphic with a trash-talk line the player picks. For a story,
  *  the suggested caption (result, dare and link) is copied as the share sheet opens, since apps
  *  like Instagram drop shared text from a story. */
-export function ShareButton({ text, path, game, teaser, dare, promo = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string; promo?: boolean }) {
+export function ShareButton({ text, path, game, teaser, dare, extras = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string; extras?: boolean }) {
+  const promo = extras;
+  const [more, setMore] = useState(false); // story image and promo, folded away under the one big button
   const [note, setNote] = useState<string | null>(null);
   const by = useRefCode();
   const [story, setStory] = useState<File | null>(null);
@@ -212,13 +231,18 @@ export function ShareButton({ text, path, game, teaser, dare, promo = true }: { 
       <button className="cta full gold" onClick={() => shareFriend(false)}>
         <span>Challenge a friend</span>
       </button>
-      {story && (
+      {note && <p className="share-note">{note}</p>}
+      {extras && !more && (story || lines.length > 0) && (
+        <button className="linkish promo-skip" aria-expanded={false} onClick={() => setMore(true)}>
+          More ways to share ▾
+        </button>
+      )}
+      {more && story && (
         <button className="cta ghost full" style={{ marginTop: 10 }} onClick={() => shareStory(false)}>
           <span>Share to your story</span>
         </button>
       )}
-      {note && <p className="share-note">{note}</p>}
-      {!route && lines.length > 0 && (
+      {more && !route && lines.length > 0 && (
         <button className="linkish promo-skip" onClick={openPromo}>
           Or cut a promo: send it as a backstage interview
         </button>

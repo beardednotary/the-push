@@ -491,8 +491,12 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .remind-line { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 0;
   padding-top: 14px; border-top: 1px solid var(--steel); color: var(--text); font-weight: 700; font-size: 16px; }
 .remind-line .cta { min-height: 40px; font-size: 16px; }
-.remind-offer { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--steel); text-align: center; }
-.remind-offer > p { margin: 0 0 10px; color: var(--text); font-weight: 700; font-size: 16px; }
+.remind-offer { margin: 18px 0 0; padding: 14px 14px 16px; border: 2px solid var(--gold); text-align: center; }
+.remind-offer > p { margin: 0 0 2px; color: var(--text); font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: 0.03em; }
+.remind-offer > p.remind-why { margin: 0 0 12px; color: var(--text-2); font-weight: 400; font-size: 15px; text-transform: none; letter-spacing: 0; }
+.crowd-rank { color: var(--text); font-size: 18px; line-height: 1.2; margin: 6px 0 16px; }
+.crowd-rank b { font-family: var(--font-display), Impact, sans-serif; font-size: 30px; font-weight: 500; color: var(--gold); }
+.final .crowd-rank { margin: 8px 0 0; }
 .remind-choices { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
 .remind-choices .cta { min-height: 40px; font-size: 16px; }
 .remind-email { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }

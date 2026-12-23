@@ -13,6 +13,9 @@ export const SITE = "https://playthepush.com";
 export const TAGS = ["#prowrestling", "#WWE", "#AEW"];
 const MAX = 300; // Bluesky's limit, in characters; X allows 280 but counts a link as 23
 
+/** A link tagged with where the visitor came from, so analytics and /stats can tell the networks apart. */
+export const tagged = (link: string, source: string, medium = "social") => `${link}?utm_source=${source}&utm_medium=${medium}`;
+
 export const SOCIAL_GAMES = ["wordle", "five", "ring"] as const;
 export type SocialGame = (typeof SOCIAL_GAMES)[number];
 export const SOCIAL_LABEL: Record<SocialGame, string> = { wordle: "Wrestling Wordle", five: "Daily Five", ring: "Immaculate Ring" };
@@ -30,11 +33,17 @@ export interface SocialPost {
   alt: string;
 }
 
-/** The longest of the drafts (most detail first) that fits each network. */
+/** The longest of the drafts (most detail first) that fits each network. Bluesky shows the plain
+ *  link (its facet carries the tagged one, lib/bluesky.ts); X shows the tagged link but counts any
+ *  link as 23 characters. */
 function fitted(drafts: string[], link: string) {
-  const tail = `\n\n${link.replace("https://", "")}\n${TAGS.join(" ")}`;
-  const fit = (max: number) => drafts.map((d) => d + tail).find((t) => [...t].length <= max) ?? drafts[drafts.length - 1] + tail;
-  return { text: fit(MAX), xText: fit(270) }; // X: 280, with a little room for its emoji counting
+  const fit = (max: number, shown: string, counted: number) => {
+    const tail = `\n\n${shown}\n${TAGS.join(" ")}`;
+    const len = (t: string) => [...t].length - [...shown].length + counted;
+    return drafts.map((d) => d + tail).find((t) => len(t) <= max) ?? drafts[drafts.length - 1] + tail;
+  };
+  const plain = link.replace("https://", "");
+  return { text: fit(MAX, plain, plain.length), xText: fit(270, tagged(link, "x"), 23) }; // X: 280, with a little room for its emoji counting
 }
 
 /** Last night's champion line for a game, from the Discord recap ("🏆 Ring: Name ..."). */

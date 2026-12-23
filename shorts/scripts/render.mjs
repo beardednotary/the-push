@@ -97,7 +97,7 @@ for (const q of chosen) {
       `**Title:** ${prompt.length > 91 ? `${prompt.slice(0, 90).trimEnd()}…` : prompt} #shorts`,
       "",
       "**Description:**",
-      `${hook}From Daily Five No. ${q.n} on The Push: five wrestling trivia questions, 15 seconds each, new every night at midnight ET. Play free at ${SITE}`,
+      `${hook}From Daily Five No. ${q.n} on The Push: five wrestling trivia questions, 15 seconds each, new every night at midnight ET. Play free: https://${SITE}/five?utm_source=youtube&utm_medium=shorts`,
       "",
       "#wrestling #prowrestling #wrestlingtrivia #wwe #aew",
       "",

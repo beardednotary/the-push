@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CardMark, Leaderboard, NextMatch, ShareButton, crowdLine, playerId, track, useSaved } from "@/components/client";
+import { CardMark, CrowdRank, Leaderboard, NextMatch, ShareButton, crowdLine, playerId, track, useSaved } from "@/components/client";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
-import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
-import { LeagueLink } from "@/components/league";
 import { FinishMoment } from "@/components/FinishMoment";
 import { TonightCurve } from "@/components/TonightCurve";
 import type { Curve } from "@/lib/tonight";
@@ -410,9 +408,10 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         <Plate tone="gold">{title} · Final</Plate>
         <div className="num score">{squares}/9</div>
         <div className="sub">Rarity {rarity} · lower is rarer</div>
+        <CrowdRank curve={curve} />
       </div>
-      <TonightCurve game="ring" region={region} payload={{ cells: cells.map((c) => c?.id ?? null), hints }} onCurve={setCurve} />
       <ShareButton {...shareProps} />
+      <RemindMe />
       <FinishMoment
         storageKey={`push:moment:ring${region ?? ""}:${day}`}
         label={`${title} · No. ${number}`}
@@ -420,17 +419,16 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         of={9}
         sub={squares === 9 ? `Immaculate · Rarity ${rarity}` : `Rarity ${rarity} · lower is rarer`}
         share={shareProps}
+        crowd={curve}
       />
       {!region && <CardMark game="ring" day={day} line={`Immaculate Ring: ${squares}/9`} />}
       <NextMatch day={day} from={region ? "ringjp" : "ring"} />
+      <TonightCurve game="ring" region={region} payload={{ cells: cells.map((c) => c?.id ?? null), hints }} onCurve={setCurve} />
       <div className="stack">
         <Leaderboard game="ring" region={region} day={day} payload={{ cells: cells.map((c) => c?.id ?? null), hints, region }} format={ringBoardLabel} />
       </div>
       <MostPicked rows={rows} cols={cols} mine={cells} region={region} />
       <YourRecord />
-      {!region && <LeagueLink />}
-      <RemindMe />
-      <SignInPitch day={day} />
       <Poll />
     </section>
   );

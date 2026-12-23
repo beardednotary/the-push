@@ -13,6 +13,7 @@ import { sheetHookOn } from "@/lib/sheet";
 import { pollFor, pollsLeft, writeIns } from "@/lib/polls";
 import { signInHref } from "@/lib/redirect";
 import { readStats } from "@/lib/stats";
+import { SOCIAL_SOURCES } from "@/lib/share";
 import { SOCIAL_LABEL, socialPosts, type SocialGame } from "@/lib/social";
 import { store } from "@/lib/store";
 
@@ -146,6 +147,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 <th>Promos</th>
                 <th>Backstage pitch</th>
                 <th>Share arrivals</th>
+                <th>From our posts</th>
                 <th>Reminders on</th>
                 <th>Leagues started</th>
                 <th>joins</th>
@@ -168,6 +170,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 const promoTaps = promoGames.reduce((n, g) => n + (s[`${g}:promo_tap`] ?? 0), 0);
                 const promoOpens = promoGames.reduce((n, g) => n + (s[`${g}:promo_open`] ?? 0), 0);
                 const arrivals = ["five", "ring", "ringjp", "wordle", "poll", "challenge", "card"].map((g) => [g, s[`${g}:arrive`] ?? 0] as const).filter(([, n]) => n);
+                const social = SOCIAL_SOURCES.map((g) => [g, s[`from:${g}`] ?? 0] as const).filter(([, n]) => n);
                 return (
                   <tr key={d}>
                     <td>
@@ -238,6 +241,9 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                       {arrivals.length > 0 && <span className="muted">{arrivals.map(([g, c]) => `${g} ${c}`).join(" · ")}</span>}
                     </td>
                     <td>
+                      {social.reduce((n, [, c]) => n + c, 0)} {social.length > 0 && <span className="muted">{social.map(([g, c]) => `${g} ${c}`).join(" · ")}</span>}
+                    </td>
+                    <td>
                       {s["remind:on"] ?? 0}
                       {(s["remind:email_signup"] ?? 0) + (s["remind:email"] ?? 0) > 0 && (
                         <span className="muted">
@@ -283,8 +289,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <p className="muted small">
           Players = unique devices that finished a game. Wordle started shows how many of the visitors who opened tonight&apos;s Wordle without a guess yet made one, and how many of those first guesses were a one-tap starter. Returning = of those, how many first played on an earlier day. New = first night ever; came back = of those new players, how many played again the next day (counted from the day this went live, and filled in a day late). Counts
           began when each column was added; earlier days show zero. Taps = pressed Challenge a friend; shared = actually sent
-          or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Whole card = shared all three results in one post, offered once a player finishes the night&apos;s card; coffee taps = tapped Buy me a coffee on that screen. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo; opened = tapped the cut a promo link under the share buttons (since 2026-12-19 it&apos;s optional, no longer a step before every share). Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in. Share arrivals = visits that came in
-          through a shared link, by the game or poll that sent it. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
+          or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Whole card = shared all three results in one post, offered once a player finishes the night&apos;s card; coffee taps = tapped Buy me a coffee on that screen. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo; opened = tapped the cut a promo link under the share buttons (since 2026-12-19 it&apos;s optional, no longer a step before every share). Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in (taken off the result screens 2026-12-22). Share arrivals = visits that came in
+          through a shared link, by the game or poll that sent it. From our posts = visits from links in our own posts and profiles (Bluesky, X, YouTube Shorts, the Instagram bio), counted since 2026-12-22. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
           rejected Ring guesses players said were right. Hints = main Ring Tag in and Ref&apos;s count, and the Five&apos;s 50/50. Replays = past
           Wordles and Rings finished, of started (the last two nights are open to everyone, older ones need sign-in; they count nowhere else), and sign-in taps = signed-out
           players who tapped a locked replay. Challenges made = custom Wordles created, of taps on Make your own, and how many

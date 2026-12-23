@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CardMark, Leaderboard, NextMatch, ShareButton, crowdLine, playerId, track, useSaved } from "@/components/client";
+import { CardMark, CrowdRank, Leaderboard, NextMatch, ShareButton, crowdLine, playerId, track, useSaved } from "@/components/client";
 import { ChallengeResults, MakeYourOwn } from "@/components/challenge";
-import { LeagueLink } from "@/components/league";
 import { Bug, Plate } from "@/components/Chrome";
 import { Poll } from "@/components/Poll";
 import { RemindMe } from "@/components/RemindMe";
-import { SignInPitch } from "@/components/SignInPitch";
 import { YourRecord } from "@/components/record";
 import { FinishMoment } from "@/components/FinishMoment";
 import { TonightCurve } from "@/components/TonightCurve";
@@ -276,6 +274,7 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
         <Plate tone="gold">Wrestling Wordle · Final</Plate>
         <div className="num score">{score}</div>
         <div className="sub">{solvedIn ? `Got it in ${solvedIn}` : missed} · It was {answer.name}</div>
+        <CrowdRank curve={curve} />
       </div>
       {!solvedIn && (
         <div className="wd-board wd-answer">
@@ -283,12 +282,8 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
           <ClueRow row={answer} label="The answer" />
         </div>
       )}
-      <TonightCurve game="wordle" payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} onCurve={setCurve} />
       <ShareButton {...shareProps} />
-      <MakeYourOwn label="Pick a wrestler for your friends" />
-      <p className="muted small" style={{ textAlign: "center", margin: "8px 0 0" }}>
-        Choose any mystery wrestler and send the link. You see who gets it, and in how many.
-      </p>
+      <RemindMe />
       <FinishMoment
         storageKey={`push:moment:wordle:${day}`}
         label={`Wrestling Wordle · No. ${number}`}
@@ -296,16 +291,19 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
         of={GUESSES}
         sub={solvedIn ? `It was ${answer.name}` : `${missed} · It was ${answer.name}`}
         share={shareProps}
+        crowd={curve}
       />
       <CardMark game="wordle" day={day} line={`Wrestling Wordle: ${score}`} />
       <NextMatch day={day} from="wordle" />
+      <TonightCurve game="wordle" payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} onCurve={setCurve} />
+      <MakeYourOwn label="Pick a wrestler for your friends" />
+      <p className="muted small" style={{ textAlign: "center", margin: "8px 0 0" }}>
+        Choose any mystery wrestler and send the link. You see who gets it, and in how many.
+      </p>
       <div className="stack">
         <Leaderboard game="wordle" day={day} payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} format={boardLabel} />
       </div>
       <YourRecord />
-      <LeagueLink />
-      <RemindMe />
-      <SignInPitch day={day} />
       <Poll />
     </section>
   );
