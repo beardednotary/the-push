@@ -86,6 +86,7 @@ export const STAT_EVENTS = [
   "from:x",
   "from:youtube",
   "from:instagram",
+  "from:threads",
   "from:reddit",
   "from:discord",
 ] as const;

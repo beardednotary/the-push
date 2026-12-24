@@ -102,4 +102,4 @@ export function headline(r: SharedResult) {
 }
 
 /** utm_source values on our own posts and profile links (lib/social.ts, the Shorts, the IG bio). */
-export const SOCIAL_SOURCES = ["bluesky", "x", "youtube", "instagram", "reddit", "discord"] as const;
+export const SOCIAL_SOURCES = ["bluesky", "x", "youtube", "instagram", "threads", "reddit", "discord"] as const;

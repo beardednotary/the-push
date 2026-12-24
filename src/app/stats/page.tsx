@@ -5,6 +5,7 @@ import { FLAIR, flairs, setFlair } from "@/lib/flair";
 import { auth } from "@/auth";
 import { isAdmin } from "@/lib/admin";
 import { postInstagram } from "@/lib/instagram";
+import { postThreads } from "@/lib/threads";
 import { Bug, Plate } from "@/components/Chrome";
 import { addDays, puzzleNumber, todayKey } from "@/lib/day";
 import { disputeGroups, settleDispute, undoAccept } from "@/lib/disputes";
@@ -78,14 +79,16 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     redirect(`/stats?fix=${encodeURIComponent(msg)}#fixes`);
   }
 
-  // a manual Instagram post, to test the token or send one the cron missed (posts even if today's went out)
+  // a manual Instagram or Threads post, to test the token or send one the cron missed (posts even if today's went out)
   async function postIG(form: FormData) {
     "use server";
     const s = await auth();
     if (!isAdmin(s?.user?.email)) notFound();
     const game = String(form.get("game") ?? "") as SocialGame;
-    const r = await postInstagram(game, { force: true }).catch((e) => ({ posted: false, reason: String(e) }) as { posted: boolean; reason?: string });
-    const msg = r.posted ? `${SOCIAL_LABEL[game]}: posted to Instagram` : `${SOCIAL_LABEL[game]}: not posted. ${r.reason ?? ""}`;
+    const threads = form.get("to") === "threads";
+    const r = await (threads ? postThreads : postInstagram)(game, { force: true }).catch((e) => ({ posted: false, reason: String(e) }) as { posted: boolean; reason?: string });
+    const where = threads ? "Threads" : "Instagram";
+    const msg = r.posted ? `${SOCIAL_LABEL[game]}: posted to ${where}` : `${SOCIAL_LABEL[game]}: not posted to ${where}. ${r.reason ?? ""}`;
     redirect(`/stats?ig=${encodeURIComponent(msg)}#social`);
   }
 
@@ -290,7 +293,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           Players = unique devices that finished a game. Wordle started shows how many of the visitors who opened tonight&apos;s Wordle without a guess yet made one, and how many of those first guesses were a one-tap starter. Returning = of those, how many first played on an earlier day. New = first night ever; came back = of those new players, how many played again the next day (counted from the day this went live, and filled in a day late). Counts
           began when each column was added; earlier days show zero. Taps = pressed Challenge a friend; shared = actually sent
           or copied it. Reminders on = turned on notifications; email = confirmed the email reminder, of those who asked. Whole card = shared all three results in one post, offered once a player finishes the night&apos;s card; coffee taps = tapped Buy me a coffee on that screen. Story images = shared the 9:16 result image (phones only). Promos = Cut a promo images shared or saved, by game, of taps on Share promo; opened = tapped the cut a promo link under the share buttons (since 2026-12-19 it&apos;s optional, no longer a step before every share). Backstage pitch = players who saw the sign-in pitch between matches (a badge waiting, or a 3+ day streak), and how many tapped through to sign in (taken off the result screens 2026-12-22). Share arrivals = visits that came in
-          through a shared link, by the game or poll that sent it. From our posts = visits from links in our own posts and profiles (Bluesky, X, YouTube Shorts, the Instagram bio), counted since 2026-12-22. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
+          through a shared link, by the game or poll that sent it. From our posts = visits from links in our own posts and profiles (Bluesky, X, Threads, YouTube Shorts, the Instagram bio), counted since 2026-12-22. Leagues started = new friend leagues; joins = players joining someone else&apos;s league. Disputes =
           rejected Ring guesses players said were right. Hints = main Ring Tag in and Ref&apos;s count, and the Five&apos;s 50/50. Replays = past
           Wordles and Rings finished, of started (the last two nights are open to everyone, older ones need sign-in; they count nowhere else), and sign-in taps = signed-out
           players who tapped a locked replay. Challenges made = custom Wordles created, of taps on Make your own, and how many
@@ -303,7 +306,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           </div>
           <p className="muted small">
             Bluesky gets these automatically: Wordle at 9am, Daily Five at 1pm, Ring at 7pm Eastern (8am, 12pm and 6pm
-            in summer), and so does Instagram. For X: tap Save image, then Post on X, and attach the image.
+            in summer), and so do Instagram and Threads. For X: tap Save image, then Post on X, and attach the image.
           </p>
           {igResult && (
             <p className="small" style={{ marginTop: 10 }}>
@@ -331,6 +334,13 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                   <input type="hidden" name="game" value={p.game} />
                   <button className="cta ghost" type="submit">
                     <span>Post to Instagram now</span>
+                  </button>
+                </form>
+                <form action={postIG}>
+                  <input type="hidden" name="game" value={p.game} />
+                  <input type="hidden" name="to" value="threads" />
+                  <button className="cta ghost" type="submit">
+                    <span>Post to Threads now</span>
                   </button>
                 </form>
               </div>

@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { postBluesky } from "@/lib/bluesky";
 import { postInstagram } from "@/lib/instagram";
+import { postThreads } from "@/lib/threads";
 import { SOCIAL_GAMES, socialPost, type SocialGame } from "@/lib/social";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// One game's social post to Bluesky and Instagram. Vercel Cron calls this at each game's time (vercel.json);
+// One game's social post to Bluesky, Instagram and Threads. Vercel Cron calls this at each game's time (vercel.json);
 // the Wordle also goes out with the morning reminder cron. "Authorization: Bearer $CRON_SECRET".
-// ?preview=1 returns today's post without posting; ?force=1 posts even if today's already went out; ?only=bluesky or ?only=instagram posts to just one.
+// ?preview=1 returns today's post without posting; ?force=1 posts even if today's already went out; ?only=bluesky, ?only=instagram or ?only=threads posts to just that one.
 export async function GET(req: Request, { params }: { params: Promise<{ game: string }> }) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
@@ -19,10 +20,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ game: st
   const q = new URL(req.url).searchParams;
   if (q.get("preview") === "1") return NextResponse.json(await socialPost(game));
   const force = q.get("force") === "1";
-  const only = q.get("only"); // "bluesky" or "instagram": post to just that one
-  const [bluesky, instagram] = await Promise.all([
-    only === "instagram" ? { posted: false, reason: "skipped" } : postBluesky(game, { force }).catch((e) => ({ posted: false, reason: String(e) })),
-    only === "bluesky" ? { posted: false, reason: "skipped" } : postInstagram(game, { force }).catch((e) => ({ posted: false, reason: String(e) })),
+  const only = q.get("only"); // "bluesky", "instagram" or "threads": post to just that one
+  const skip = (name: string) => only !== null && only !== name;
+  const skipped = { posted: false, reason: "skipped" };
+  const failed = (e: unknown) => ({ posted: false, reason: String(e) });
+  const [bluesky, instagram, threads] = await Promise.all([
+    skip("bluesky") ? skipped : postBluesky(game, { force }).catch(failed),
+    skip("instagram") ? skipped : postInstagram(game, { force }).catch(failed),
+    skip("threads") ? skipped : postThreads(game, { force }).catch(failed),
   ]);
-  return NextResponse.json({ bluesky, instagram });
+  return NextResponse.json({ bluesky, instagram, threads });
 }

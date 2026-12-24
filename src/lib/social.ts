@@ -2,7 +2,7 @@
 //   Wordle (morning): tonight's mystery wrestler is live, and who last night's was.
 //   Daily Five (afternoon): a question from last night's Five for replies, and tonight's is live.
 //   Ring (evening): tonight's empty grid with the nine categories, and last night's champion.
-// Bluesky gets them automatically (lib/bluesky.ts); X gets one-tap post kits on /stats.
+// Bluesky, Instagram and Threads get them automatically (lib/bluesky.ts, instagram.ts, threads.ts); X gets one-tap post kits on /stats.
 // Never a spoiler for tonight: only last night's answers and what's already on the page.
 import { fiveCard, ringCard } from "./cards";
 import { addDays, puzzleNumber, todayKey } from "./day";
