@@ -81,6 +81,10 @@ PAGES = {
     "club": "The O.C. (professional wrestling)",
     "flock": "The Flock (professional wrestling)",
 }
+# Stables with no article of their own: (source article, members), as that article names them
+MANUAL = {
+    "pride": ("Bobby Lashley", ["Bobby Lashley", "Angelo Dawkins", "Montez Ford"]),  # WWE 2023-24, with the Street Profits
+}
 INFOBOX_FIELDS = r"(former_|current_|original_)?(members?|leaders?|leadership)\d*"
 SECTION = r"members|roster|membership"
 # pages with one infobox per incarnation: only the ones under these headings
@@ -243,6 +247,9 @@ def main():
         print(f"  {fid:16} {len(got):4}  {resolved}")
         out[fid] = {"page": resolved, "members": got}
         time.sleep(0.5)
+    for fid, (page, names) in MANUAL.items():
+        out[fid] = {"page": page, "members": [[n, n] for n in names]}
+        print(f"  {fid:16} {len(names):4}  {page} (by hand)")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {OUT}")

@@ -124,7 +124,7 @@ WORDLE_FACTIONS = [
     ("deathTriangle", "Death Triangle"), ("kingdom", "The Kingdom"), ("damageCtrl", "Damage CTRL"),
     ("legado", "Legado"), ("wyattSicks", "Wyatt Sicks"), ("lwo", "LWO"),
     ("filthyAnimals", "Filthy Animals"), ("club", "The Club"), ("flock", "The Flock"),
-    ("leagueOfNations", "League of Nations"),
+    ("leagueOfNations", "League of Nations"), ("pride", "The Pride"),
 ]
 FACTION_RANK = {fid: i for i, (fid, _) in enumerate(WORDLE_FACTIONS)}
 FACS = collections.defaultdict(set)  # root -> faction ids, filled by add_name_lists
