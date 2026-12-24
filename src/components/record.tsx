@@ -96,7 +96,7 @@ export function YourRecord() {
           <b>{rec.promoter}</b> · {rec.recruits} {rec.recruits === 1 ? "fan" : "fans"} brought in by your challenges
         </p>
       )}
-      {rec.recruits === 0 && <p className="muted small">Challenge a friend: when they play their first card, you become a Promoter.</p>}
+      {rec.recruits === 0 && <p className="muted small">Share your score: when a friend plays their first card from your link, you become a Promoter.</p>}
       {titles.length > 0 && (
         <ul className="honors">
           {titles.map((b) => (

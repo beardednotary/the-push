@@ -125,7 +125,7 @@ export function CrowdRank({ curve }: { curve: { of: number; better: number | nul
   );
 }
 
-/** The post-game share: two routes, Challenge a friend (the result text plus a link whose preview is
+/** The post-game share: two routes, Share (the result text plus a link whose preview is
  *  the player's score card) and, on phones that can share images, Share to your story. Both share
  *  straight away. Where the result has promo lines, a small "cut a promo" link under them opens the
  *  promo step: a backstage interview graphic with a trash-talk line the player picks. For a story,
@@ -229,7 +229,7 @@ export function ShareButton({ text, path, game, teaser, dare, extras = true }: {
   return (
     <div className="challenge">
       <button className="cta full gold" onClick={() => shareFriend(false)}>
-        <span>Challenge a friend</span>
+        <span>Share</span>
       </button>
       {note && <p className="share-note">{note}</p>}
       {extras && !more && (story || lines.length > 0) && (

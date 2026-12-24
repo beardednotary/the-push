@@ -8,7 +8,7 @@ export const STAT_EVENTS = [
   "five:start_untimed",
   "five:finish",
   "five:share",
-  "five:share_tap", // tapped Challenge a friend, whether or not they went through with it
+  "five:share_tap", // tapped Share, whether or not they went through with it
   "ring:start",
   "ring:finish",
   "ring:share",

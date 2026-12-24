@@ -396,7 +396,7 @@ export function YourLeagues() {
   );
 }
 
-/** The small link under Challenge a friend on the results screens. */
+/** The small link under Share on the results screens. */
 export function LeagueLink() {
   return (
     <p className="muted small league-link">
