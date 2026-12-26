@@ -614,12 +614,12 @@
  {
   "id": "wmMain:WrestleMania IX",
   "type": "wmMain",
-  "prompt": "Who won the main event of WrestleMania IX?",
+  "prompt": "Who won the final match of WrestleMania IX?",
   "options": [
-   "Diesel",
+   "Chris Benoit",
    "Hulk Hogan",
    "Yokozuna",
-   "Stone Cold Steve Austin"
+   "Diesel"
   ],
   "answer": 1
  },
@@ -1538,7 +1538,7 @@
  {
   "id": "lineage:5:1995-10-22",
   "type": "lineage",
-  "prompt": "Who did Shane Douglas beat for the Intercontinental Championship at In Your House 4 1995?",
+  "prompt": "Who did Dean Douglas beat for the Intercontinental Championship at In Your House 4 1995?",
   "options": [
    "Chris Benoit",
    "Shawn Michaels",
@@ -1554,7 +1554,7 @@
   "options": [
    "Isaac Yankem",
    "Chris Benoit",
-   "Scott Hall",
+   "Razor Ramon",
    "Shawn Michaels"
   ],
   "answer": 2
@@ -1826,12 +1826,12 @@
  {
   "id": "lineage:6:1992-01-19",
   "type": "lineage",
-  "prompt": "Who did Ric Flair beat for the WWE Championship at Royal Rumble 1992?",
+  "prompt": "Who won the WWE Championship in the 1992 Royal Rumble match?",
   "options": [
-   "Shawn Michaels",
-   "Cactus Jack",
    "Hulk Hogan",
-   "The Rock"
+   "Jim Duggan",
+   "Ric Flair",
+   "Haku"
   ],
   "answer": 2
  },
@@ -2150,12 +2150,12 @@
  {
   "id": "lineage:17:1995-11-26",
   "type": "lineage",
-  "prompt": "Who did Randy Savage beat for the WCW World Heavyweight Championship at WCW World War 3 1995?",
+  "prompt": "Who won the WCW World Heavyweight Championship in the battle royal at WCW World War 3 1995?",
   "options": [
-   "Jeff Jarrett",
-   "Booker T",
-   "Ric Flair",
-   "Kurt Angle"
+   "Lord Steven Regal",
+   "Chris Benoit",
+   "Randy Savage",
+   "Sting"
   ],
   "answer": 2
  },
@@ -2174,7 +2174,7 @@
  {
   "id": "lineage:17:1997-08-09",
   "type": "lineage",
-  "prompt": "Who did Hulk Hogan beat for the WCW World Heavyweight Championship at WCW Road Wild 1997?",
+  "prompt": "Who did Hollywood Hogan beat for the WCW World Heavyweight Championship at WCW Road Wild 1997?",
   "options": [
    "Ric Flair",
    "Lex Luger",
@@ -2632,8 +2632,8 @@
   "type": "lineage",
   "prompt": "Who did Daniel Bryan beat for the Intercontinental Championship at WrestleMania 31?",
   "options": [
-   "Dolph Ziggler",
-   "King Barrett",
+   "A.J. Styles",
+   "Bad News Barrett",
    "Kofi Kingston",
    "The Miz"
   ],
@@ -2668,10 +2668,10 @@
   "type": "lineage",
   "prompt": "Who did Zack Ryder beat for the Intercontinental Championship at WrestleMania 32?",
   "options": [
-   "Stardust",
-   "Dolph Ziggler",
+   "Jeff Hardy",
+   "Dean Ambrose",
    "Kevin Owens",
-   "A.J. Styles"
+   "Cesaro"
   ],
   "answer": 2
  },
@@ -2848,10 +2848,10 @@
   "type": "lineage",
   "prompt": "Who did Kurt Angle beat for the WWE Championship at Vengeance 2003?",
   "options": [
-   "Sheamus",
+   "Cody Rhodes",
    "Brock Lesnar",
-   "Edge",
-   "Big Show"
+   "Triple H",
+   "Sheamus"
   ],
   "answer": 1
  },
@@ -3076,10 +3076,10 @@
   "type": "lineage",
   "prompt": "Who did Sheamus beat for the WWE Championship at Fatal 4-Way 2010?",
   "options": [
-   "Edge",
+   "Jeff Hardy",
    "John Cena",
-   "The Miz",
-   "Daniel Bryan"
+   "Cody Rhodes",
+   "Rey Mysterio"
   ],
   "answer": 1
  },
@@ -3088,10 +3088,10 @@
   "type": "lineage",
   "prompt": "Who did Randy Orton beat for the WWE Championship at Night of Champions 2010?",
   "options": [
-   "John Cena",
+   "The Miz",
    "Sheamus",
-   "Daniel Bryan",
-   "The Miz"
+   "Rey Mysterio",
+   "Cody Rhodes"
   ],
   "answer": 1
  },
@@ -3269,8 +3269,8 @@
   "prompt": "Who did Brock Lesnar beat for the WWE Championship at Day 1 2022?",
   "options": [
    "Randy Orton",
-   "Bobby Lashley",
    "The Miz",
+   "Drew McIntyre",
    "Big E"
   ],
   "answer": 3
@@ -3508,10 +3508,10 @@
   "type": "lineage",
   "prompt": "Who did Edge beat for the World Heavyweight Championship at No Way Out 2009?",
   "options": [
-   "Sheamus",
-   "Kane",
+   "The Undertaker",
+   "Big Show",
    "John Cena",
-   "Chris Jericho"
+   "Sheamus"
   ],
   "answer": 2
  },
@@ -3604,8 +3604,8 @@
   "type": "lineage",
   "prompt": "Who did Rey Mysterio beat for the World Heavyweight Championship at Fatal 4-Way 2010?",
   "options": [
-   "Big Show",
-   "Sheamus",
+   "Chris Jericho",
+   "Edge",
    "Jack Swagger",
    "Kane"
   ],
@@ -4206,8 +4206,8 @@
   "options": [
    "Randy Orton",
    "Brock Lesnar",
-   "Triple H",
-   "Roman Reigns"
+   "Sheamus",
+   "Triple H"
   ],
   "answer": 1
  },
@@ -4226,14 +4226,14 @@
  {
   "id": "lineage:76:2016-01-24",
   "type": "lineage",
-  "prompt": "Who did Triple H beat for the WWE Championship at Royal Rumble 2016?",
+  "prompt": "Who won the WWE Championship in the 2016 Royal Rumble match?",
   "options": [
-   "Daniel Bryan",
-   "Roman Reigns",
-   "Sheamus",
-   "John Cena"
+   "Triple H",
+   "Chris Jericho",
+   "Dolph Ziggler",
+   "Roman Reigns"
   ],
-  "answer": 1
+  "answer": 0
  },
  {
   "id": "lineage:76:2016-04-03",
@@ -4370,7 +4370,7 @@
  {
   "id": "lineage:82:2020-08-23",
   "type": "lineage",
-  "prompt": "Who did The Fiend beat for the Universal Championship at SummerSlam 2020?",
+  "prompt": "Who did Bray Wyatt beat for the Universal Championship at SummerSlam 2020?",
   "options": [
    "Finn Bálor",
    "Goldberg",
@@ -4394,7 +4394,7 @@
  {
   "id": "lineage:85:2017-01-29",
   "type": "lineage",
-  "prompt": "Who did John Cena beat for the World Heavyweight Championship at Royal Rumble 2017?",
+  "prompt": "Who did John Cena beat for the WWE Championship at Royal Rumble 2017?",
   "options": [
    "Jinder Mahal",
    "Bray Wyatt",
@@ -4406,19 +4406,19 @@
  {
   "id": "lineage:85:2017-02-12",
   "type": "lineage",
-  "prompt": "Who did Bray Wyatt beat for the World Heavyweight Championship at Elimination Chamber 2017?",
+  "prompt": "Who did Bray Wyatt beat for the WWE Championship at Elimination Chamber 2017?",
   "options": [
-   "Randy Orton",
-   "John Cena",
+   "Daniel Bryan",
    "Jinder Mahal",
-   "A.J. Styles"
+   "John Cena",
+   "Randy Orton"
   ],
-  "answer": 1
+  "answer": 2
  },
  {
   "id": "lineage:85:2017-04-02",
   "type": "lineage",
-  "prompt": "Who did Randy Orton beat for the World Heavyweight Championship at WrestleMania 33?",
+  "prompt": "Who did Randy Orton beat for the WWE Championship at WrestleMania 33?",
   "options": [
    "Kofi Kingston",
    "John Cena",
@@ -4430,7 +4430,7 @@
  {
   "id": "lineage:85:2017-05-21",
   "type": "lineage",
-  "prompt": "Who did Jinder Mahal beat for the World Heavyweight Championship at Backlash 2017?",
+  "prompt": "Who did Jinder Mahal beat for the WWE Championship at Backlash 2017?",
   "options": [
    "John Cena",
    "Daniel Bryan",
@@ -4442,7 +4442,7 @@
  {
   "id": "lineage:85:2019-04-07",
   "type": "lineage",
-  "prompt": "Who did Kofi Kingston beat for the World Heavyweight Championship at WrestleMania 35?",
+  "prompt": "Who did Kofi Kingston beat for the WWE Championship at WrestleMania 35?",
   "options": [
    "John Cena",
    "Randy Orton",
@@ -4658,7 +4658,7 @@
  {
   "id": "classic:109108",
   "type": "classic",
-  "prompt": "Who did Daniel Bryan defeat at AEW Full Gear 2021?",
+  "prompt": "Who did Bryan Danielson defeat at AEW Full Gear 2021?",
   "options": [
    "John Cena",
    "Randy Orton",
@@ -6124,9 +6124,9 @@
   "type": "classic",
   "prompt": "Who did Jeff Jarrett defeat at TNA Turning Point 2005?",
   "options": [
-   "Rey Mysterio",
+   "Dustin Rhodes",
    "Chris Jericho",
-   "Rhyno",
+   "Rhino",
    "Samoa Joe"
   ],
   "answer": 2
@@ -9064,12 +9064,12 @@
   "type": "classic",
   "prompt": "Who did Big E defeat at SummerSlam 2021?",
   "options": [
-   "John Cena",
-   "Cody Rhodes",
-   "Paul Wight",
-   "Happy Corbin"
+   "Kofi Kingston",
+   "Roman Reigns",
+   "Baron Corbin",
+   "Paul Wight"
   ],
-  "answer": 3
+  "answer": 2
  },
  {
   "id": "classic:87696",
@@ -9448,9 +9448,9 @@
   "type": "promotion",
   "prompt": "Which promotion ran Rebellion?",
   "options": [
-   "WWE",
    "WCW",
    "ECW",
+   "AEW",
    "TNA"
   ],
   "answer": 3
@@ -9952,10 +9952,10 @@
   "type": "promotion",
   "prompt": "Which promotion ran StarrCade?",
   "options": [
-   "TNA",
-   "WWE",
+   "AEW",
+   "ECW",
    "WCW",
-   "AEW"
+   "TNA"
   ],
   "answer": 2
  },
@@ -10012,12 +10012,12 @@
   "type": "promotion",
   "prompt": "Which promotion ran Halloween Havoc?",
   "options": [
-   "WWE",
-   "WCW",
+   "TNA",
+   "ECW",
    "AEW",
-   "ECW"
+   "WCW"
   ],
-  "answer": 1
+  "answer": 3
  },
  {
   "id": "promotion:Anarchy Rulz",
@@ -10085,9 +10085,9 @@
   "prompt": "Which promotion ran The Great American Bash?",
   "options": [
    "WCW",
-   "WWE",
-   "AEW",
-   "ECW"
+   "ECW",
+   "TNA",
+   "AEW"
   ],
   "answer": 0
  },
@@ -10228,12 +10228,12 @@
   "type": "promotion",
   "prompt": "Which promotion ran Wrestlepalooza?",
   "options": [
-   "WWE",
-   "ECW",
    "WCW",
-   "TNA"
+   "AEW",
+   "TNA",
+   "ECW"
   ],
-  "answer": 1
+  "answer": 3
  },
  {
   "id": "promotion:Profiles in Pain",

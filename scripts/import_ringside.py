@@ -151,8 +151,9 @@ NOT_SINGLE = {"AJ", "Billy", "Chuck", "Blake", "JBL", "MJF", "MVP", "TJP", "JTG"
 WHC_REVIVED = "2023-01-01"  # WWE's World Heavyweight Championship came back in 2023 (first champion: Seth Rollins)
 TITLE_GROUPS = {
     "wweChamp": {"WWWF World Heavyweight Title", "WWF World Heavyweight Title", "WWF Undisputed Title",
-                 "WWE Championship", "WWE World Heavyweight Championship", "Undisputed WWE Championship"},
-    "whc": {"World Heavyweight Championship (WWE)", "WWE World Championship"},
+                 "WWE Championship", "WWE World Heavyweight Championship", "Undisputed WWE Championship",
+                 "WWE World Championship"},  # the archive's name for the WWE Championship of 2016-19 (AJ Styles to Kofi)
+    "whc": {"World Heavyweight Championship (WWE)"},
     "universal": {"WWE Universal Championship"},
     "wcwChamp": {"WCW World Heavyweight Title", "WCW International World Heavyweight Championship"},
     "ecwChamp": {"ECW World Heavyweight Title"},
@@ -449,8 +450,10 @@ def main():
                     "dur": float(r["duration_seconds"]) if r["duration_seconds"] else 0.0,
                     "rating": float(r["rating"]) if r["rating"] else 0.0,
                     "order": order.get(r["match_id"], 0), "parts": [],
+                    "names": {},  # person -> the ring name they were billed under in this match
                 }
             w = cid(r["wrestler_id"])
+            m["names"].setdefault(w, clean_name(wrestlers[r["wrestler_id"]]["ring_name"]))
             era_names[(w, r["event_date"][:4])][clean_name(wrestlers[r["wrestler_id"]]["ring_name"])] += 1
             if all(p[0] != w for p in m["parts"]):
                 m["parts"].append((w, r["result"], r["team_number"]))
@@ -1430,6 +1433,15 @@ def build_trivia(events, by_event, matches, reigns, title_group, name_at, gender
         qs.append({"id": qid, "type": qtype, "prompt": prompt, "options": opts,
                    "answer": opts.index(answer)})
 
+    def name_in(m, w, year):
+        """The name w was billed under in match m (Dean Douglas in 1995, Bryan Danielson in AEW),
+        unless it only restyles the name they'd otherwise be shown with (Steve Austin)."""
+        shown, billed = name_at(w, year), m["names"].get(w)
+        if not billed:
+            return shown
+        kb, ks = name_key(billed), name_key(shown)
+        return shown if kb == ks or kb in ks or ks in kb else billed
+
     def famous(ids, k, exclude, year, g=None):
         cand = sorted({w for w in ids if name_at(w, year) not in exclude and name_at(w, year) not in JUNK_NAMES
                        and (not g or gender.get(w) == g)}, key=lambda w: (-ppv_n[w], int(w)))
@@ -1469,9 +1481,14 @@ def build_trivia(events, by_event, matches, reigns, title_group, name_at, gender
             win = next(p[0] for p in main["parts"] if p[1] == "win")
             lose = next(p[0] for p in main["parts"] if p[1] == "loss")
             y = ev["date"][:4]
-            add("wmMain", f"Who won the main event of {night.replace(' - ', ' ')}?",
-                name_at(win, y), [name_at(lose, y)] + famous(year_ids[y], 2, {name_at(win, y), name_at(lose, y)},
-                                                             y, gender.get(win)), night)
+            # someone from the match before it wrestled again: an impromptu match after the main event
+            # (Yokozuna beat Bret Hart at WrestleMania IX, then lost to Hogan), so ask about the final match
+            encore = len(ms) > 1 and bool({p[0] for p in main["parts"]} & {p[0] for p in ms[-2]["parts"]})
+            what = "the final match" if encore else "the main event"
+            winner, loser = name_in(main, win, y), name_in(main, lose, y)
+            add("wmMain", f"Who won {what} of {night.replace(' - ', ' ')}?",
+                winner, [loser] + famous(year_ids[y], 2, {winner, loser, name_at(win, y), name_at(lose, y)},
+                                         y, gender.get(win)), night)
     cities = sorted({c for _, c in wm_cities.values()})
     for base, (date, city) in wm_cities.items():
         add("wmCity", f"Which city hosted {base}?", city,
@@ -1505,11 +1522,22 @@ def build_trivia(events, by_event, matches, reigns, title_group, name_at, gender
                 skipped["lineage-tv"] += 1
                 continue
             yr = int(cur["won_date"][:4])
-            near = [r["wrestler_id"] for r in rs if abs(int(r["won_date"][:4]) - yr) <= 6]
             y = cur["won_date"][:4]
-            add("lineage", f"Who did {name_at(champ, y)} beat for the {TRIVIA_TITLE_LABELS[g]} at {event_label(ev)}?",
-                name_at(before, y), famous(near, 3, {name_at(champ, y), name_at(before, y)}, y, gender.get(before)),
-                f"{tid}:{cur['won_date']}")
+            in_match = {p[0] for p in m["parts"]}
+            label, key = TRIVIA_TITLE_LABELS[g], f"{tid}:{cur['won_date']}"
+            if m["type"] in ("royal_rumble", "battle_royal"):
+                # won in a Rumble or a battle royal (often for a vacant title): nobody was "beaten" for it,
+                # so ask who won it, with others from the same match as the wrong options
+                champ_name = name_in(m, champ, y)
+                where = f"the {y} Royal Rumble match" if m["type"] == "royal_rumble" else f"the battle royal at {event_label(ev)}"
+                add("lineage", f"Who won the {label} in {where}?", champ_name,
+                    famous(list(in_match), 3, {champ_name, name_at(champ, y)}, y, gender.get(champ)), key)
+                continue
+            # anyone else in the match (a triple threat, a ladder match) stays out of the wrong options
+            near = [r["wrestler_id"] for r in rs if abs(int(r["won_date"][:4]) - yr) <= 6 and r["wrestler_id"] not in in_match]
+            winner, loser = name_in(m, champ, y), name_in(m, before, y)
+            add("lineage", f"Who did {winner} beat for the {label} at {event_label(ev)}?",
+                loser, famous(near, 3, {winner, loser, name_at(champ, y), name_at(before, y)}, y, gender.get(before)), key)
 
     # Classics: the highest-rated PPV singles matches
     rated = [m for m in matches.values() if m["rating"] and len(m["parts"]) == 2 and m["type"] == "singles"
@@ -1526,10 +1554,16 @@ def build_trivia(events, by_event, matches, reigns, title_group, name_at, gender
             skipped["classic-obscure"] += 1
             continue
         y = m["date"][:4]
-        add("classic", f"Who did {name_at(win, y)} defeat at {event_label(ev)}?", name_at(lose, y),
-            famous(peers_by_year[y], 3, {name_at(win, y), name_at(lose, y)}, y, gender.get(lose)), m["id"])
+        winner, loser = name_in(m, win, y), name_in(m, lose, y)
+        add("classic", f"Who did {winner} defeat at {event_label(ev)}?", loser,
+            famous([w for w in peers_by_year[y] if w not in (win, lose)], 3, {winner, loser, name_at(win, y), name_at(lose, y)},
+                   y, gender.get(lose)), m["id"])
 
-    # Which promotion ran this pay-per-view?
+    # Which promotion ran this pay-per-view? Not WWE among the wrong options when WWE (NXT included)
+    # also ran a show by that name: the Great American Bash 2004-09, NXT Halloween Havoc, Wrestlepalooza 2025.
+    show_base = lambda name: re.sub(r"\s*\b(19|20)\d\d\b|\s*'\d\d", "", re.sub(r"\s*\(.*\)$", "", strip_promo(name))).strip()
+    wwe_shows = {re.sub(r"^NXT\s+", "", show_base(ev["name"])).lower() for ev in events.values() if ev["promo"] == "WWE"}
+    wwe_shows |= {"the great american bash", "starrcade", "halloween havoc", "wrestlepalooza"}  # some past the archive's end
     seen_names = set()
     for eid, ev in events.items():
         if ev["event_type"] != "ppv" or ev["promo"] not in ("WCW", "ECW", "TNA", "AEW") or eid not in by_event:
@@ -1539,7 +1573,7 @@ def build_trivia(events, by_event, matches, reigns, title_group, name_at, gender
         if base.lower() in seen_names or re.search(r"WCW|ECW|TNA|AEW|Impact|Nitro|Dynamite|Part \d|Taping|Zero Hour|Weekly|#\d", base, re.I):
             continue
         seen_names.add(base.lower())
-        others = [p for p in ("WWE", "WCW", "ECW", "TNA", "AEW") if p != ev["promo"]]
+        others = [p for p in ("WWE", "WCW", "ECW", "TNA", "AEW") if p != ev["promo"] and not (p == "WWE" and base.lower() in wwe_shows)]
         add("promotion", f"Which promotion ran {base}?", ev["promo"], rng.sample(others, 3), base)
 
     report.append(f"- trivia questions generated: {len(qs)}; skipped: {dict(skipped)}")
