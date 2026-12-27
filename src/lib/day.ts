@@ -8,6 +8,13 @@ export function todayKey(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
+/** The grid a live-game request is for: the day the player's page loaded, if that is today or
+ *  yesterday (a page left open past midnight Eastern), otherwise today. */
+export function liveDay(day: unknown, now = new Date()): string {
+  const today = todayKey(now);
+  return day === today || day === addDays(today, -1) ? day : today;
+}
+
 export function puzzleNumber(day: string): number {
   const ms = Date.parse(`${day}T00:00:00Z`) - Date.parse(`${LAUNCH}T00:00:00Z`);
   return Math.round(ms / 86_400_000) + 1;

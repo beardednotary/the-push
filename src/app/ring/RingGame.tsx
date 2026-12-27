@@ -77,7 +77,7 @@ export default function RingGame({ day, number, rows, cols, region, replay }: { 
     const r = await fetch(replay ? "/api/ring/replay" : "/api/ring/hint", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(replay ? { n: number, cell, hint: kind, used } : { cell, kind, used, region }),
+      body: JSON.stringify(replay ? { n: number, cell, hint: kind, used } : { cell, kind, used, region, day }),
     })
       .then((r) => r.json())
       .catch(() => ({}));
@@ -177,10 +177,13 @@ export default function RingGame({ day, number, rows, cols, region, replay }: { 
             const r = await fetch(replay ? "/api/ring/replay" : "/api/ring/guess", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(replay ? { n: number, cell: open, wrestlerId: hit.id } : { cell: open, wrestlerId: hit.id, region }),
-            }).then((r) => r.json());
+              body: JSON.stringify(replay ? { n: number, cell: open, wrestlerId: hit.id } : { cell: open, wrestlerId: hit.id, region, day }),
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null);
+            if (typeof r?.correct !== "boolean") return null; // the check failed, not the guess: it costs nothing
             record(open, r.correct ? { id: hit.id, name: r.name, rarity: r.rarity } : null);
-            return r.correct as boolean;
+            return r.correct;
           }}
           onDispute={replay ? undefined : (hit) =>
             fetch("/api/ring/dispute", {
@@ -220,7 +223,7 @@ function Picker({
   clue: Clue;
   onHint: (kind: "tag" | "ref") => Promise<void>;
   onClose: () => void;
-  onGuess: (hit: Hit) => Promise<boolean>;
+  onGuess: (hit: Hit) => Promise<boolean | null>; // null: couldn't check it, no guess used
   onDispute?: (hit: Hit) => void; // not on replays: disputes are for tonight's grid
 }) {
   const [q, setQ] = useState("");
@@ -363,7 +366,10 @@ function Picker({
                   setBusy(true);
                   const ok = await onGuess(h);
                   setBusy(false);
-                  if (!ok) {
+                  if (ok === null) {
+                    setMiss("Couldn't check that one. Try again: no guess used.");
+                    setMissed(null);
+                  } else if (!ok) {
                     setMiss(`${h.name} doesn't fit. ${guesses - 1} guesses left.`);
                     setMissed(h);
                     setTold(false);
