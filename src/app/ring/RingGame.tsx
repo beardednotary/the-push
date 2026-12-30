@@ -153,7 +153,7 @@ export default function RingGame({ day, number, rows, cols, region, replay }: { 
         </>
       )}
 
-      {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
+      {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts or leaderboards.</p>}
       {!over && (
         <button className="cta ghost full" onClick={() => { track(finish); save({ ...saved, done: true }); }}>
           <span>Tap out</span>

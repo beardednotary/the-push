@@ -147,8 +147,8 @@ export default function WordleGame({
           </ul>
           </details>
         )}
-        {!over && challenge && <p className="replay-note">A fan-made challenge: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
-        {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts, leaderboards or leagues.</p>}
+        {!over && challenge && <p className="replay-note">A fan-made challenge: just for fun. Doesn&apos;t count toward streaks, belts or leaderboards.</p>}
+        {!over && replay && <p className="replay-note">Replay: just for fun. Doesn&apos;t count toward streaks, belts or leaderboards.</p>}
         {!over && saved.rows.length > 0 && (
           <button className="cta ghost full" onClick={tapOut}>
             <span>Tap out</span>

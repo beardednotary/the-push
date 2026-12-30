@@ -87,6 +87,14 @@ export const STAT_EVENTS = [
   "from:youtube",
   "from:instagram",
   "from:threads",
+  "from:facebook",
+  // a new player tapped Follow on the network they came from (instead of a reminder)
+  "follow:threads",
+  "follow:bluesky",
+  "follow:instagram",
+  "follow:facebook",
+  "follow:x",
+  "follow:youtube",
   "from:reddit",
   "from:discord",
 ] as const;

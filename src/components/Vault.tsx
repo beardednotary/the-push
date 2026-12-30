@@ -85,7 +85,6 @@ export function VaultPitch({ game, n }: { game: Game; n: number }) {
       <ul className="perks">
         <li>Every past card, answers hidden till you finish</li>
         <li>Your scores and ring name on every device</li>
-        <li>Start a friend league</li>
       </ul>
       <Link className="cta gold full" href={signInHref(replayPath(game, n))} onClick={() => track("archive:signin_tap")}>
         <span>Sign in to play No. {n}</span>

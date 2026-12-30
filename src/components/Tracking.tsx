@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { CONSENT_KEY, COUNTRY_COOKIE, GA_ID, needsConsent } from "@/lib/consent";
 import { SHARE_MEDIUMS, notTracked, safeGet, safeSet, track } from "./client";
 import { SOCIAL_SOURCES } from "@/lib/share";
+import { noteArrival } from "./arrival";
 
 /** Off, asking (the consent bar), or loaded. Only on the live site, never on ?notrack devices. */
 function gaState(): "off" | "ask" | "load" {
@@ -49,6 +50,7 @@ export function Tracking() {
     }
     // someone arriving from one of our own posts or profiles
     const source = q.get("utm_source");
+    noteArrival(source); // first visit and first network, for the follow offer after a game
     if (SOCIAL_SOURCES.includes(source as (typeof SOCIAL_SOURCES)[number])) {
       try {
         if (!sessionStorage.getItem("push:arrived:social")) {

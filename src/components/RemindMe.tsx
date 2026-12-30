@@ -1,9 +1,29 @@
 "use client";
 // "Remind me tomorrow": daily web push, offered only after a finished game, and a morning
 // email for browsers that can't take notifications (most iPhones) or players who'd rather.
+// A new player who came from a network we post on is offered a follow there first (arrival.ts):
+// one tap in an app they already use, and the daily post becomes the reminder.
 import { useEffect, useState } from "react";
 import { Plate } from "./Chrome";
 import { playerId, safeGet, safeSet, track } from "./client";
+import { markFollowed, useFollowOffer, type FollowOffer } from "./arrival";
+
+function FollowButton({ offer, big = false }: { offer: FollowOffer; big?: boolean }) {
+  return (
+    <a
+      className={big ? "cta" : "cta ghost"}
+      href={offer.href}
+      target="_blank"
+      rel="noopener"
+      onClick={() => {
+        track(`follow:${offer.source}`);
+        markFollowed(offer.source);
+      }}
+    >
+      <span>Follow on {offer.name}</span>
+    </a>
+  );
+}
 
 const EMAIL_KEY = "push:email"; // "pending" (confirmation sent) | "on" (confirmed)
 
@@ -105,6 +125,8 @@ export function RemindMe({ compact = false }: { compact?: boolean }) {
   const [justTurnedOn, setJustTurnedOn] = useState(false);
   const [emailInstead, setEmailInstead] = useState(false);
   const [emailOn, setEmailOn] = useState(false); // this browser already asked for the email
+  const [skipFollow, setSkipFollow] = useState(false); // chose a reminder over the follow
+  const { offer, followed } = useFollowOffer();
   const streak = useStreak();
   useEffect(() => setEmailOn(Boolean(safeGet(EMAIL_KEY))), []);
 
@@ -152,6 +174,54 @@ export function RemindMe({ compact = false }: { compact?: boolean }) {
 
   if (state === "loading") return null;
   const noPush = state === "hidden" || state === "ios-install" || state === "denied";
+  const following = !!followed && !justTurnedOn && state !== "on" && !emailOn; // followed instead of a reminder
+  const offerFollow = !!offer && !skipFollow && !justTurnedOn && state !== "on" && !emailOn;
+
+  if (compact && following && !skipFollow) return <p className="remind-line">See you tomorrow.</p>;
+  if (compact && offerFollow) {
+    return (
+      <div className="remind-offer">
+        <p>Same time tomorrow?</p>
+        <p className="remind-why">A new card every night. We post it on {offer.name}.</p>
+        <div className="remind-choices">
+          <FollowButton offer={offer} />
+        </div>
+        <button className="linkish remind-alt" onClick={() => setSkipFollow(true)}>
+          Or get a reminder
+        </button>
+      </div>
+    );
+  }
+  if (!compact && following && !skipFollow) {
+    return (
+      <div className="remind">
+        <Plate tone="dark">Tomorrow&apos;s card</Plate>
+        <p>
+          <b>Followed.</b> Tomorrow&apos;s card shows up in your feed.{" "}
+          <button className="linkish" onClick={() => setSkipFollow(true)}>
+            Get a reminder too
+          </button>
+        </p>
+      </div>
+    );
+  }
+  if (!compact && offerFollow) {
+    return (
+      <div className="remind">
+        <Plate tone="dark">Tomorrow&apos;s card</Plate>
+        <p>
+          You found us on <b>{offer.name}</b>. Follow and tomorrow&apos;s card shows up in your feed.
+        </p>
+        <FollowButton offer={offer} big />
+        <p className="muted small">
+          Rather not?{" "}
+          <button className="linkish" onClick={() => setSkipFollow(true)}>
+            Get a reminder instead
+          </button>
+        </p>
+      </div>
+    );
+  }
 
   // under the finish moment, every night a game is finished: one offer, notification or email,
   // never the setup or settings; quiet for anyone already reminded either way

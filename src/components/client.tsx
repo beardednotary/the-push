@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Plate } from "./Chrome";
 import type { Region } from "@/lib/regions";
-import { promoLines } from "@/lib/promo";
-import { parseResult } from "@/lib/share";
 import { signInHref } from "@/lib/redirect";
 import { puzzleNumber } from "@/lib/day";
 import { SUPPORT_URL } from "@/lib/socials";
@@ -125,31 +123,19 @@ export function CrowdRank({ curve }: { curve: { of: number; better: number | nul
   );
 }
 
-/** The post-game share: two routes, Share (the result text plus a link whose preview is
- *  the player's score card) and, on phones that can share images, Share to your story. Both share
- *  straight away. Where the result has promo lines, a small "cut a promo" link under them opens the
- *  promo step: a backstage interview graphic with a trash-talk line the player picks. For a story,
- *  the suggested caption (result, dare and link) is copied as the share sheet opens, since apps
- *  like Instagram drop shared text from a story. */
+/** The post-game share: Share (the result text plus a link whose preview is the player's score
+ *  card) and, on phones that can share images, a small link to share the 9:16 story image. For a
+ *  story, the suggested caption (result, dare and link) is copied as the share sheet opens, since
+ *  apps like Instagram drop shared text from a story. */
 export function ShareButton({ text, path, game, teaser, dare, extras = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string; extras?: boolean }) {
-  const promo = extras;
-  const [more, setMore] = useState(false); // story image and promo, folded away under the one big button
   const [note, setNote] = useState<string | null>(null);
   const by = useRefCode();
   const [story, setStory] = useState<File | null>(null);
-  const [route, setRoute] = useState<"friend" | "story" | null>(null); // the promo step, once "cut a promo" is tapped
-  const [l, setL] = useState(0);
-  const [promoFile, setPromoFile] = useState<File | null>(null);
-  const m = /^\/r\/(five|ring|wordle)\/(\d+)\/([^/?]+)$/.exec(path);
-  const r = promo && m ? parseResult(m[1], m[2], m[3]) : null;
   const streak = Number(safeGet("push:streak") ?? 0);
-  const lines = r ? promoLines(r, streak) : [];
-  const promoOpen = route !== null; // switching between friend and story keeps the fetched graphic
-  const promoSrc = `${path}/promo?${new URLSearchParams({ l: String(l), s: String(streak), ...(by ? { by } : {}) })}`;
 
   useEffect(() => {
     // fetched ahead: iOS only lets a page open the share sheet straight from a tap, not after a download
-    if (!path.startsWith("/r/") || typeof navigator.canShare !== "function") return;
+    if (!extras || !path.startsWith("/r/") || typeof navigator.canShare !== "function") return;
     fetch(`${path}/story`)
       .then((r) => (r.ok ? r.blob() : Promise.reject()))
       .then((b) => {
@@ -157,19 +143,7 @@ export function ShareButton({ text, path, game, teaser, dare, extras = true }: {
         if (navigator.canShare({ files: [f] })) setStory(f);
       })
       .catch(() => {});
-  }, [path]);
-  useEffect(() => {
-    // the promo graphic for the line showing, fetched ahead for the same iOS reason
-    if (!promoOpen || typeof navigator.canShare !== "function") return;
-    setPromoFile(null);
-    fetch(promoSrc)
-      .then((res) => (res.ok ? res.blob() : Promise.reject()))
-      .then((b) => {
-        const f = new File([b], "the-push-promo.png", { type: "image/png" });
-        if (navigator.canShare({ files: [f] })) setPromoFile(f);
-      })
-      .catch(() => {});
-  }, [promoOpen, promoSrc]);
+  }, [path, extras]);
 
   const streakLine = streak >= 2 ? `\n🔥 ${streak}-day streak` : "";
   const flash = (msg: string) => {
@@ -177,20 +151,16 @@ export function ShareButton({ text, path, game, teaser, dare, extras = true }: {
     setTimeout(() => setNote(null), 3200);
   };
 
-  async function shareFriend(withPromo: boolean) {
+  async function shareFriend() {
     track(`${game}:share_tap`); // intent, even if they close the share sheet
     // result, then the streak, then the dare
     const body = `${text}${streakLine}\n${dare}`;
     const url = shareUrl(path, game, by);
-    const file = withPromo ? promoFile : null;
-    if (file) track(`${game}:promo_tap`);
     if (navigator.share) {
       try {
         // url as its own field so messaging apps build the score-card preview
-        await navigator.share(file ? { files: [file], text: `${body}\n${url}` } : { text: body, url });
+        await navigator.share({ text: body, url });
         track(`${game}:share`);
-        if (file) track(`${game}:promo`);
-        setRoute(null);
         return;
       } catch (e) {
         if ((e as Error).name === "AbortError") return; // closed the share sheet
@@ -198,15 +168,12 @@ export function ShareButton({ text, path, game, teaser, dare, extras = true }: {
     }
     await navigator.clipboard.writeText(`${body}\n${url}`);
     track(`${game}:share`);
-    setRoute(null);
     flash("Copied. Paste it anywhere");
   }
 
-  async function shareStory(withPromo: boolean) {
-    const file = withPromo ? promoFile : story;
-    if (!file) return;
+  async function shareStory() {
+    if (!story) return;
     track(`${game}:story_tap`);
-    if (withPromo) track(`${game}:promo_tap`);
     // the caption goes on the clipboard in the same tap (not awaited, so the share sheet still opens)
     const caption = `${text}${streakLine}\n${dare} ${shareUrl(path, `${game}`, by)}`;
     navigator.clipboard
@@ -214,72 +181,21 @@ export function ShareButton({ text, path, game, teaser, dare, extras = true }: {
       .then(() => flash("Caption copied. Paste it on your story as text."))
       .catch(() => {});
     try {
-      await navigator.share({ files: [file] });
+      await navigator.share({ files: [story] });
       track(`${game}:story`);
-      if (withPromo) track(`${game}:promo`);
-      setRoute(null);
     } catch {} // closed the share sheet
-  }
-
-  function openPromo() {
-    if (!route) track(`${game}:promo_open`);
-    setRoute("friend");
   }
 
   return (
     <div className="challenge">
-      <button className="cta full gold" onClick={() => shareFriend(false)}>
+      <button className="cta full gold" onClick={shareFriend}>
         <span>Share</span>
       </button>
       {note && <p className="share-note">{note}</p>}
-      {extras && !more && (story || lines.length > 0) && (
-        <button className="linkish promo-skip" aria-expanded={false} onClick={() => setMore(true)}>
-          More ways to share ▾
+      {story && (
+        <button className="linkish promo-skip" onClick={shareStory}>
+          Or share to your story
         </button>
-      )}
-      {more && story && (
-        <button className="cta ghost full" style={{ marginTop: 10 }} onClick={() => shareStory(false)}>
-          <span>Share to your story</span>
-        </button>
-      )}
-      {more && !route && lines.length > 0 && (
-        <button className="linkish promo-skip" onClick={openPromo}>
-          Or cut a promo: send it as a backstage interview
-        </button>
-      )}
-      {route && lines.length > 0 && (
-        <div className="promo">
-          <Plate tone="gold">Cut a promo?</Plate>
-          <p className="muted small">
-            Send your score as a backstage interview with a trash-talk line.{lines.length > 1 ? " Tap Next line to change what you say." : ""}
-          </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={promoSrc} alt={`${lines[l % lines.length].main} ${lines[l % lines.length].kicker}`} width={1080} height={1350} />
-          <div className="promo-actions">
-            {lines.length > 1 && (
-              <button className="cta ghost" onClick={() => setL((l + 1) % lines.length)}>
-                <span>Next line</span>
-              </button>
-            )}
-            {promoFile ? (
-              <button className="cta gold" onClick={() => (route === "friend" ? shareFriend(true) : shareStory(true))}>
-                <span>{route === "friend" ? "Send with promo" : "Post with promo"}</span>
-              </button>
-            ) : (
-              <a className="cta gold" href={promoSrc} download="the-push-promo.png" onClick={() => track(`${game}:promo`)}>
-                <span>Save image</span>
-              </a>
-            )}
-          </div>
-          {story && promoFile && (
-            <button className="linkish promo-skip" onClick={() => setRoute(route === "friend" ? "story" : "friend")}>
-              {route === "friend" ? "Post it to your story instead" : "Send it to a friend instead"}
-            </button>
-          )}
-          <button className="linkish promo-skip" onClick={() => setRoute(null)}>
-            Skip the promo
-          </button>
-        </div>
       )}
       <p className="muted small">{teaser}</p>
     </div>

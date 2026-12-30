@@ -366,14 +366,8 @@ export function YourLeagues() {
     window.addEventListener("push:leagues", load);
     return () => window.removeEventListener("push:leagues", load);
   }, []);
-  if (!leagues) return null;
-  if (!leagues.length)
-    return (
-      <p className="muted small">
-        Play your friends every night: <Link href="/league/new" style={{ color: "var(--gold)" }}>start a league</Link> with its own
-        standings and belt.
-      </p>
-    );
+  // leagues are no longer offered (Dec 2026, none started in weeks); members still see theirs
+  if (!leagues?.length) return null;
   return (
     <>
       <div className="section-head" style={{ marginTop: 16 }}>
@@ -393,14 +387,5 @@ export function YourLeagues() {
         ))}
       </ul>
     </>
-  );
-}
-
-/** The small link under Share on the results screens. */
-export function LeagueLink() {
-  return (
-    <p className="muted small league-link">
-      Same friends every night? <Link href="/league/new">Start a league with friends</Link>
-    </p>
   );
 }

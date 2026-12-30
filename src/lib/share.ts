@@ -101,5 +101,24 @@ export function headline(r: SharedResult) {
     : `${r.squares}/9 on Immaculate Ring No. ${r.number}`;
 }
 
-/** utm_source values on our own posts and profile links (lib/social.ts, the Shorts, the IG bio). */
-export const SOCIAL_SOURCES = ["bluesky", "x", "youtube", "instagram", "threads", "reddit", "discord"] as const;
+/** utm_source values on our own posts and profile links (lib/social.ts, the Shorts, the IG bio,
+ *  the Facebook page's posts). */
+export const SOCIAL_SOURCES = ["bluesky", "x", "youtube", "instagram", "threads", "facebook", "reddit", "discord"] as const;
+
+/** Networks where The Push has an account to follow: a new player who arrived from one is offered
+ *  a follow there instead of an email or notification (components/RemindMe.tsx). */
+export const FOLLOW_SOURCES = ["threads", "bluesky", "instagram", "facebook", "x", "youtube"] as const;
+export type FollowSource = (typeof FOLLOW_SOURCES)[number];
+
+/** The network a visitor came from, by the referring site when the link carried no tag. */
+export function sourceFromReferrer(host: string): (typeof SOCIAL_SOURCES)[number] | null {
+  const h = host.replace(/^www\./, "");
+  if (/(^|\.)bsky\.app$/.test(h)) return "bluesky";
+  if (/(^|\.)threads\.(net|com)$/.test(h)) return "threads";
+  if (/(^|\.)instagram\.com$/.test(h)) return "instagram";
+  if (/(^|\.)facebook\.com$/.test(h) || h === "fb.me") return "facebook";
+  if (h === "t.co" || /(^|\.)(x|twitter)\.com$/.test(h)) return "x";
+  if (/(^|\.)youtube\.com$/.test(h) || h === "youtu.be") return "youtube";
+  if (/(^|\.)reddit\.com$/.test(h) || h === "com.reddit.frontpage") return "reddit";
+  return null;
+}
