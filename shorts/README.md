@@ -24,6 +24,12 @@ The first render downloads Remotion's headless Chrome. Rendering takes about a m
 - `--id rumble:1988m,classic:118709`: specific questions
 - `--clock 10`: a longer clock than the default 7 seconds (the game itself gives 15)
 
+## Scheduling them on Facebook
+
+`npm run facebook -- out/batch-3 wordle/out --start 2026-12-31 --at 12:00 --dry` prints the plan: one Reel a day at noon Eastern, in posts.md order, with the Facebook text (the YouTube description with the link tagged `utm_source=facebook`). Drop `--dry` to upload them all; Facebook publishes each at its time, so the PC can be off. `--skip a.mp4,b.mp4` leaves out ones already posted by hand, `--only` picks a few, `--every 2` spaces them out. Each folder's `facebook.json` lists what's scheduled, so a second run never posts one twice. Scheduled Reels show in Meta Business Suite under Content > Scheduled, where you can move or delete them.
+
+It needs the Page's ID and token in `shorts/.env`, the same values as Vercel's `FACEBOOK_PAGE_ID` and `FACEBOOK_PAGE_TOKEN`.
+
 ## The "Only 14% of players got this" hook
 
 The opening plate says "Only N%" when a quarter or fewer got it, "N% got it wrong" when up to half did, and "7 seconds: can you get it?" otherwise.
