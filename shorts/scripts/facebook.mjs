@@ -6,7 +6,7 @@
 // in its own order, for the titles and descriptions. Without --dry, every Short is uploaded and
 // scheduled; Facebook publishes it at that time (Eastern), so the PC can be off by then.
 //   --start YYYY-MM-DD   the first day (default: tomorrow)
-//   --at HH:MM           the time of day, Eastern (default 12:00)
+//   --at HH:MM           the time of day, Eastern (default 12:00); --at 14:30,18:00 for two a day
 //   --every N            days between posts (default 1)
 //   --skip a.mp4,b.mp4   leave these out (already posted by hand); --only a.mp4,b.mp4 for just these
 //   --dry                print the schedule and the text, upload nothing
@@ -31,7 +31,7 @@ const list = (v) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : nul
 const skip = new Set(list(flag("skip")) ?? []);
 const only = list(flag("only"));
 const every = Number(flag("every", "1"));
-const at = flag("at", "12:00");
+const times = flag("at", "12:00").split(",").map((t) => t.trim()).sort();
 
 function readEnv() {
   const file = new URL("../.env", import.meta.url);
@@ -135,9 +135,10 @@ async function scheduleReel(p, when) {
 }
 
 // ---------- run
-console.log(`${dry ? "Plan (nothing uploaded)" : "Scheduling"}: ${queue.length} Reels, every ${every} day${every === 1 ? "" : "s"} at ${at} ET from ${start}\n`);
+console.log(`${dry ? "Plan (nothing uploaded)" : "Scheduling"}: ${queue.length} Reels, every ${every} day${every === 1 ? "" : "s"} at ${times.join(" and ")} ET from ${start}\n`);
 for (const [i, p] of queue.entries()) {
-  const day = addDays(start, i * every);
+  const day = addDays(start, Math.floor(i / times.length) * every);
+  const at = times[i % times.length];
   const when = eastern(day, at);
   if (when.getTime() - Date.now() < 15 * 60 * 1000) {
     console.error(`${day} ${at} is too soon: Facebook needs at least 10 minutes. Pick a later --start.`);
