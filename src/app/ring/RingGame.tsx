@@ -445,6 +445,8 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         <div className="sub">Rarity {rarity} · lower is rarer</div>
         <CrowdRank curve={curve} />
       </div>
+      {!region && <CardMark game="ring" day={day} line={`Immaculate Ring: ${squares}/9`} />}
+      <NextMatch day={day} from={region ? "ringjp" : "ring"} />
       <ShareButton {...shareProps} />
       <RemindMe />
       <FinishMoment
@@ -455,9 +457,8 @@ function Results({ day, number, cells, hints, rows, cols, region }: { day: strin
         sub={squares === 9 ? `Immaculate · Rarity ${rarity}` : `Rarity ${rarity} · lower is rarer`}
         share={shareProps}
         crowd={curve}
+        card={region ? undefined : { game: "ring", day }}
       />
-      {!region && <CardMark game="ring" day={day} line={`Immaculate Ring: ${squares}/9`} />}
-      <NextMatch day={day} from={region ? "ringjp" : "ring"} />
       <TonightCurve game="ring" region={region} payload={{ cells: cells.map((c) => c?.id ?? null), hints }} onCurve={setCurve} />
       <div className="stack">
         <Leaderboard game="ring" region={region} day={day} payload={{ cells: cells.map((c) => c?.id ?? null), hints, region }} format={ringBoardLabel} />

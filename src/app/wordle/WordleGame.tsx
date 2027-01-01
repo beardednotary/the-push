@@ -282,10 +282,13 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
           <ClueRow row={answer} label="The answer" />
         </div>
       )}
+      <CardMark game="wordle" day={day} line={`Wrestling Wordle: ${score}`} />
+      <NextMatch day={day} from="wordle" />
       <ShareButton {...shareProps} />
       <RemindMe />
       <FinishMoment
         storageKey={`push:moment:wordle:${day}`}
+        card={{ game: "wordle", day }}
         label={`Wrestling Wordle · No. ${number}`}
         score={solvedIn}
         of={GUESSES}
@@ -293,8 +296,6 @@ function Results({ day, number, rows, answer, tapped }: { day: string; number: n
         share={shareProps}
         crowd={curve}
       />
-      <CardMark game="wordle" day={day} line={`Wrestling Wordle: ${score}`} />
-      <NextMatch day={day} from="wordle" />
       <TonightCurve game="wordle" payload={{ guesses: rows.map((r) => r.id), tapOut: tapped }} onCurve={setCurve} />
       <MakeYourOwn label="Pick a wrestler for your friends" />
       <p className="muted small" style={{ textAlign: "center", margin: "8px 0 0" }}>

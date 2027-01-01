@@ -254,10 +254,13 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
           </div>
           <CrowdRank curve={curve} />
         </div>
+        <CardMark game="five" day={day} line={`Daily Five: ${total}/${max}${untimed ? " (untimed)" : ""}`} />
+        <NextMatch day={day} from="five" />
         <ShareButton {...shareProps} />
         <RemindMe />
         <FinishMoment
           storageKey={`push:moment:five:${day}`}
+        card={{ game: "five", day }}
           label={`Daily Five · No. ${number}`}
           score={total}
           of={max}
@@ -284,8 +287,6 @@ function Results({ day, number, questions, answers, untimed }: { day: string; nu
             );
           })}
         </ol>
-        <CardMark game="five" day={day} line={`Daily Five: ${total}/${max}${untimed ? " (untimed)" : ""}`} />
-        <NextMatch day={day} from="five" />
         {!untimed && <TonightCurve game="five" payload={{ answers: answers.map(({ choice, ms, fifty }) => ({ choice, ms, fifty: fifty === true })) }} onCurve={setCurve} />}
         <div className="stack">
           {untimed ? (

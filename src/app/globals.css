@@ -639,3 +639,20 @@ button.opt:hover { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }
 .wd-how { margin: 0 0 24px; }
 .wd-how summary { cursor: pointer; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: 14px; }
 .wd-how .rules { margin-top: 12px; }
+/* finish moment: tonight's card as a fight-card list, the next game as the link */
+.moment-plate { display: inline-block; border: 1px solid var(--gold); color: var(--gold); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 800; font-size: 12px; padding: 3px 10px; margin: 0 0 12px; }
+.tonight { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; border-top: 1px solid var(--steel); }
+.tonight li > *, .tonight li { display: flex; align-items: center; gap: 12px; }
+.tonight li { border-bottom: 1px solid var(--steel); padding: 11px 8px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; font-size: 17px; color: #fff; }
+.tonight .slot { width: 92px; flex: none; color: var(--text-2); font-size: 11px; letter-spacing: 0.14em; }
+.tonight .name { flex: 1; }
+.tonight .res { color: var(--text-2); font-size: 15px; font-variant-numeric: tabular-nums; }
+.tonight li.done .name { color: var(--text-2); }
+.tonight li.next { padding: 0; background: #15171d; box-shadow: inset 3px 0 0 var(--gold); }
+.tonight li.next a { flex: 1; padding: 11px 8px 11px 14px; color: #fff; text-decoration: none; }
+.tonight li.next .res { color: var(--gold); }
+.tonight li.next a:hover .name, .tonight li.next a:focus-visible .name { color: var(--gold); }
+.moment-links { display: flex; justify-content: center; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 18px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; font-size: 14px; }
+.moment-links .linkish { color: var(--text-2); text-underline-offset: 4px; }
+.moment-links .linkish:hover { color: var(--gold); }
+.moment .share-note { margin: 8px 0 0; }

@@ -127,7 +127,8 @@ export function CrowdRank({ curve }: { curve: { of: number; better: number | nul
  *  card) and, on phones that can share images, a small link to share the 9:16 story image. For a
  *  story, the suggested caption (result, dare and link) is copied as the share sheet opens, since
  *  apps like Instagram drop shared text from a story. */
-export function ShareButton({ text, path, game, teaser, dare, extras = true }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string; extras?: boolean }) {
+/** `quiet`: a plain text link, for the finish moment where the next game is the main action. */
+export function ShareButton({ text, path, game, teaser, dare, extras = true, quiet = false }: { text: string; path: string; game: "five" | "ring" | "wordle" | `ring${Region}`; teaser: string; dare: string; extras?: boolean; quiet?: boolean }) {
   const [note, setNote] = useState<string | null>(null);
   const by = useRefCode();
   const [story, setStory] = useState<File | null>(null);
@@ -185,6 +186,16 @@ export function ShareButton({ text, path, game, teaser, dare, extras = true }: {
       track(`${game}:story`);
     } catch {} // closed the share sheet
   }
+
+  if (quiet)
+    return (
+      <>
+        <button className="linkish" onClick={shareFriend}>
+          Share
+        </button>
+        {note && <span className="share-note">{note}</span>}
+      </>
+    );
 
   return (
     <div className="challenge">
@@ -326,6 +337,21 @@ export function CardMark({ game, day, line }: { game: (typeof CARD)[number]["id"
  *  Hidden until each game has left its line (CardMark), so a card half-played before this
  *  existed doesn't show. The link goes to the homepage, counted as a "card" share arrival. */
 export function CardShare({ day }: { day: string }) {
+  const { lines, note, share } = useCardShare(day);
+  if (!lines) return null;
+  return (
+    <div className="challenge">
+      <button className="cta gold full" onClick={share}>
+        <span>Share the whole card</span>
+      </button>
+      {note && <p className="share-note">Copied. Paste it anywhere</p>}
+      <p className="muted small">All three results in one post. No names, no spoilers.</p>
+    </div>
+  );
+}
+
+/** Tonight's card lines (null until all three games left theirs) and the whole-card share. */
+export function useCardShare(day: string) {
   const [lines, setLines] = useState<string[] | null>(null);
   const [note, setNote] = useState(false);
   const by = useRefCode();
@@ -333,7 +359,6 @@ export function CardShare({ day }: { day: string }) {
     const got = CARD.map((g) => safeGet(cardKey(g.id, day)));
     setLines(got.every(Boolean) ? (got as string[]) : null);
   }, [day]);
-  if (!lines) return null;
 
   async function share() {
     track("card:share_tap");
@@ -354,17 +379,11 @@ export function CardShare({ day }: { day: string }) {
     setNote(true);
     setTimeout(() => setNote(false), 3200);
   }
-
-  return (
-    <div className="challenge">
-      <button className="cta gold full" onClick={share}>
-        <span>Share the whole card</span>
-      </button>
-      {note && <p className="share-note">Copied. Paste it anywhere</p>}
-      <p className="muted small">All three results in one post. No names, no spoilers.</p>
-    </div>
-  );
+  return { lines, note, share };
 }
+
+/** A game's saved line for tonight's card, as a short score: "Wrestling Wordle: 4/8" -> "4/8". */
+export const cardScore = (game: string, day: string) => safeGet(cardKey(game, day))?.split(": ")[1]?.replace(/ \(untimed\)$/, "") ?? null;
 
 /** After a game: the next one on tonight's card this player hasn't finished, in card order
  *  (Wordle, Daily Five, Ring). Once all three are done, the countdown to the next card. */
@@ -420,7 +439,7 @@ export function NextMatch({ day, from }: { day: string; from: "five" | "ring" | 
       <Plate tone="gold">Up next · {copy.slot}</Plate>
       <h2 className="chrome">{copy.title}</h2>
       <p>{copy.body}</p>
-      <Link className="cta" href={`/${copy.id}`}>
+      <Link className="cta" href={`/${copy.id}`} onClick={() => track("next:results")}>
         <span>Ring the bell</span>
       </Link>
     </div>

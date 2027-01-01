@@ -81,6 +81,9 @@ export const STAT_EVENTS = [
   "card:share",
   "card:arrive",
   "support:tap", // tapped Buy me a coffee after finishing the card
+  // tapped the next game on tonight's card: in the finish moment, or on the results page
+  "next:popup",
+  "next:results",
   // visits from our own posts and profiles (utm_source on the link), once per tab session
   "from:bluesky",
   "from:x",

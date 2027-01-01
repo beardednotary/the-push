@@ -227,6 +227,11 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                     </td>
                     <td>
                       {s["card:share"] ?? 0} <span className="muted">of {s["card:share_tap"] ?? 0} taps{s["support:tap"] ? ` · coffee taps ${s["support:tap"]}` : ""}</span>
+                      {(s["next:popup"] || s["next:results"]) && (
+                        <span className="muted">
+                          {" "}· up next {(s["next:popup"] ?? 0) + (s["next:results"] ?? 0)} (popup {s["next:popup"] ?? 0})
+                        </span>
+                      )}
                     </td>
                     <td>
                       {stories} <span className="muted">of {storyTaps} taps</span>
