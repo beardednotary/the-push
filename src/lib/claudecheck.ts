@@ -11,7 +11,7 @@ import { ringOverrides } from "./disputes";
 import { REGIONS, type Region } from "./regions";
 import { cellAnswers, cellCriteria, criterion, type Grid, type Overrides, type Wrestler } from "./ring";
 import { store } from "./store";
-import { FACTIONS, PROMOS, WORLD, profileLines, wordleAnswer } from "./wordle";
+import { FACTIONS, PROMOS, WOMENS_WORLD, WOMENS_WORLD_LABEL, WORLD, profileLines, wordleAnswer } from "./wordle";
 
 const MODEL = "claude-opus-5-5";
 const MAX_LISTED = 80; // answers shown per square; past this the list is cut and "missing" isn't asked
@@ -102,7 +102,7 @@ function wordlePrompt(day: string, w: Wrestler): string {
     `- Promotions: which of these six the answer counts for. ${PROMOS.map(rule).join(" ")}`,
     "- Era: the first decade (1980s to 2020s) in which they have 3+ recorded matches in WWE, WCW, ECW, TNA, AEW or NXT.",
     "- Gender: M or F.",
-    `- World titles: how many of these six they have held. ${WORLD.map(rule).join(" ")}`,
+    `- World titles: how many of these they have held. ${WORLD.map(rule).join(" ")} Women's world titles also count: ${WOMENS_WORLD.map((x) => WOMENS_WORLD_LABEL[x]).join(", ")} (NXT and TNA belts don't).`,
     `- Rumble winner, WrestleMania main event, AEW PPV main event. ${["rumble", "wmMain", "aewPpvMain"].map(rule).join(" ")}`,
     `- Factions: membership, in any version, of: ${FACTIONS.map(([, label]) => label).join(", ")}.`,
     "",

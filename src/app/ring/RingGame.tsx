@@ -52,6 +52,8 @@ export default function RingGame({ day, number, rows, cols, region, replay }: { 
   const finish = replay ? "ring:replay_finish" : `${stat}:finish`;
   const [open, setOpen] = useState<number | null>(null);
   const [focus, setFocus] = useState<Side | null>(null);
+  // the pick that used the last guess, if it missed: the sheet closes with the game, so the results offer its dispute
+  const [lastMiss, setLastMiss] = useState<{ cell: number; hit: Hit } | null>(null);
 
   if (!loaded) return <Bug live={!replay} />;
   const filled = saved.cells.filter(Boolean).length;
@@ -59,6 +61,13 @@ export default function RingGame({ day, number, rows, cols, region, replay }: { 
 
   const hints = saved.hints ?? Array(9).fill(0);
   const used = saved.cells.filter((c): c is Filled => !!c).map((c) => c.id);
+
+  const dispute = (cell: number, hit: Hit) =>
+    fetch("/api/ring/dispute", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ day, cell, wrestlerId: hit.id, region, playerId: playerId() }),
+    }).catch(() => {});
 
   function record(cell: number, hit: Filled | null) {
     const cells = saved.cells.slice();
@@ -161,6 +170,9 @@ export default function RingGame({ day, number, rows, cols, region, replay }: { 
       )}
 
       {over && replay && <ReplayResults number={number} cells={saved.cells} hints={hints} replay={replay} />}
+      {over && !replay && lastMiss && (
+        <LastMiss hit={lastMiss.hit} sides={[rows[Math.floor(lastMiss.cell / 3)], cols[lastMiss.cell % 3]]} onDispute={() => dispute(lastMiss.cell, lastMiss.hit)} />
+      )}
       {over && !replay && <Results day={day} number={number} cells={saved.cells} hints={hints} rows={rows} cols={cols} region={region} />}
 
       {open !== null && !over && (
@@ -182,20 +194,37 @@ export default function RingGame({ day, number, rows, cols, region, replay }: { 
               .then((r) => (r.ok ? r.json() : null))
               .catch(() => null);
             if (typeof r?.correct !== "boolean") return null; // the check failed, not the guess: it costs nothing
+            if (!r.correct && saved.guesses <= 1 && !replay) setLastMiss({ cell: open, hit });
             record(open, r.correct ? { id: hit.id, name: r.name, rarity: r.rarity } : null);
             return r.correct;
           }}
-          onDispute={replay ? undefined : (hit) =>
-            fetch("/api/ring/dispute", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ day, cell: open, wrestlerId: hit.id, region, playerId: playerId() }),
-            }).catch(() => {})
-          }
+          onDispute={replay ? undefined : (hit) => dispute(open, hit)}
         />
       )}
     </main>
     </>
+  );
+}
+
+/** The last guess's miss, with its "tell us" (the picker that normally offers it closed with the game). */
+function LastMiss({ hit, sides, onDispute }: { hit: Hit; sides: [Side, Side]; onDispute: () => void }) {
+  const [told, setTold] = useState(false);
+  return (
+    <p className="dispute last-miss">
+      {hit.name} didn&apos;t fit {sides[0].label.replace(/\u00ad/g, "")} × {sides[1].label.replace(/\u00ad/g, "")}.{" "}
+      {told ? (
+        "Thanks. We'll check it."
+      ) : (
+        <button
+          onClick={() => {
+            onDispute();
+            setTold(true);
+          }}
+        >
+          Think that&apos;s wrong? Tell us.
+        </button>
+      )}
+    </p>
   );
 }
 

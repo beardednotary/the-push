@@ -25,6 +25,15 @@ function eraOf(w: Wrestler, t: Set<string>): number {
   return archive < 0 ? debut : Math.min(archive, debut);
 }
 export const WORLD = ["wweChamp", "whc", "universal", "wcwChamp", "ecwChamp", "aewChamp"];
+/** The women's world titles (scripts/import_ringside.py WOMENS_WORLD), in the same column. */
+export const WOMENS_WORLD = ["wWwe", "wDivas", "wRaw", "wSd", "wAew"];
+export const WOMENS_WORLD_LABEL: Record<string, string> = {
+  wWwe: "WWE Women's (1956-2010)", wDivas: "Divas", wRaw: "WWE Women's (2016-)", wSd: "Women's World", wAew: "AEW Women's World",
+};
+// Women's world titles joined the column on this night; earlier nights keep the clues players saw.
+const WOMENS_WORLD_FROM = "2027-01-02";
+const worldTitles = (t: Set<string>, day: string) =>
+  [...WORLD, ...(day >= WOMENS_WORLD_FROM ? WOMENS_WORLD : [])].filter((x) => t.has(x));
 /** Every faction the clue knows, most famous first (scripts/import_ringside.py WORDLE_FACTIONS). */
 export const FACTIONS = data.factions as [string, string][];
 const FACTION_LABEL = new Map(FACTIONS);
@@ -37,7 +46,7 @@ export interface Profile {
   promos: string[]; // ids from PROMOS
   era: number; // index into ERA_LABEL: the decade they started (eraOf); -1 unknown
   gender: "M" | "F";
-  world: number; // how many of the six world titles (WWE, World Heavyweight, Universal, WCW, ECW, AEW)
+  world: number; // how many world titles: the six men's (WWE, World Heavyweight, Universal, WCW, ECW, AEW) and five women's
   big: { rr: boolean; wm: boolean; aew: boolean }; // Royal Rumble winner, WrestleMania main event, AEW PPV main event
   factions: string[]; // labels
 }
@@ -51,7 +60,7 @@ export function profile(w: Wrestler, day = todayKey()): Profile {
     promos: PROMOS.filter((p) => t.has(p)),
     era: eraOf(w, t),
     gender: w.g === "f" ? "F" : "M",
-    world: WORLD.filter((x) => t.has(x)).length,
+    world: worldTitles(t, day).length,
     big: { rr: t.has("rumble"), wm: t.has("wmMain"), aew: day >= AEW_MAIN_FROM && t.has("aewPpvMain") },
     factions: (w.f ?? []).map((id) => FACTION_LABEL.get(id) ?? id),
   };
@@ -213,7 +222,7 @@ export function profileLines(w: Wrestler, day = todayKey()): string[] {
     `Promotions: ${p.promos.map((x) => PROMO_LABEL[x]).join(", ") || "none"}`,
     `Era (decade they debuted): ${eraLabel(p.era)}`,
     `Gender: ${p.gender}`,
-    `World titles (WWE, World Heavyweight, Universal, WCW, ECW, AEW): ${p.world}${p.world ? ` (${WORLD.filter((x) => w.tags.includes(x)).join(", ")})` : ""}`,
+    `World titles (WWE, World Heavyweight, Universal, WCW, ECW, AEW; for women WWE Women's 1956-2010, Divas, WWE Women's 2016-, Women's World, AEW Women's World): ${p.world}${p.world ? ` (${worldTitles(new Set(w.tags), day).map((x) => WOMENS_WORLD_LABEL[x] ?? x).join(", ")})` : ""}`,
     `Rumble winner: ${p.big.rr ? "yes" : "no"} · WrestleMania main event: ${p.big.wm ? "yes" : "no"} · AEW PPV main event: ${p.big.aew ? "yes" : "no"}`,
     `Factions: ${p.factions.join(", ") || "none"}`,
   ];

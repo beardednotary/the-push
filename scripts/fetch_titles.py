@@ -42,6 +42,13 @@ PAGES = {
             "List of AEW World Tag Team Champions", "List of WWE Women's Tag Team Champions"],
     "womens": ["List of WWE Women's Champions (1956–2010)", "List of WWE Women's Champions", "List of WWE Divas Champions",
                "List of WWE Raw Women's Champions", "List of NXT Women's Champions", "List of Women's World Champions (WWE)"],
+    # Women's world titles, one key per belt: Wrestling Wordle's World titles column counts them for
+    # women (not Ring criteria, so the import's title-list pass tags them separately)
+    "wWwe": ["List of WWE Women's Champions (1956–2010)"],
+    "wDivas": ["List of WWE Divas Champions"],
+    "wRaw": ["List of WWE Women's Champions"],  # the 2016- belt (Raw Women's, renamed WWE Women's in 2023)
+    "wSd": ["List of Women's World Champions (WWE)"],  # SmackDown Women's, renamed Women's World in 2023
+    "wAew": ["List of AEW Women's World Champions"],
     # Japan and Mexico
     "iwgpChamp": ["IWGP Heavyweight Championship"],  # includes the 2021- IWGP World Heavyweight title
     "never": ["List of NEVER Openweight Champions"],

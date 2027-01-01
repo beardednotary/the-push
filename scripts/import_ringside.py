@@ -252,6 +252,10 @@ CRITERIA = [
     ("legacy", "accolade", "legacy", "Lucha Legacy", "Works a family or inherited lucha name: El Hijo de..., Jr., II, or a passed-down mask."),
 ]
 CRITERION_IDS = {c[0] for c in CRITERIA}
+# Women's world titles (scripts/fetch_titles.py): not Ring criteria, just tags for Wrestling
+# Wordle's World titles column, the women's match for the six men's world titles. NXT and TNA
+# belts stay out, as they do for the men.
+WOMENS_WORLD = {"wWwe", "wDivas", "wRaw", "wSd", "wAew"}
 # Criteria that belong to one scene. They stay out of the main daily grid until region
 # cards exist (see docs/regions.md); the main grid is built from criteria with no scene.
 SCENE = {"iwgpChamp": "jp", "never": "jp", "iwgpJr": "jp", "tripleCrown": "jp", "ghc": "jp", "stardomChamp": "jp",
@@ -608,7 +612,7 @@ def main():
     with open(CUR / "tags.csv", newline="", encoding="utf-8") as f:
         for o in csv.DictReader(f):
             ids = key_to_root.get(name_key(o["wrestler"]), set())
-            if len(ids) != 1 or o["tag"] not in CRITERION_IDS:
+            if len(ids) != 1 or o["tag"] not in CRITERION_IDS | WOMENS_WORLD:
                 report.append(f"- TAG OVERRIDE SKIPPED: {dict(o)}")
                 continue
             root = next(iter(ids))
@@ -617,7 +621,7 @@ def main():
     # ---- pool ---------------------------------------------------------------
     pool = []
     for root in members:
-        t = tags.get(root, set()) & CRITERION_IDS
+        t = tags.get(root, set()) & (CRITERION_IDS | WOMENS_WORLD)
         # scene titles and tournament wins let in Japanese and Mexican stars the archive barely covers
         titled = bool(t & (set(TITLE_GROUPS) | {"tag", "womens", "aewChamp"} | set(SCENE)))
         if t & JP_BELTS and "nonJP" in tags.get(root, set()):
@@ -650,7 +654,7 @@ def main():
     with open(CUR / "tags.csv", newline="", encoding="utf-8") as f:
         for o in csv.DictReader(f):
             hit = pool_by_key.get(name_key(o["wrestler"]), [])
-            if len(hit) == 1 and o["tag"] in CRITERION_IDS:
+            if len(hit) == 1 and o["tag"] in CRITERION_IDS | WOMENS_WORLD:
                 t = set(hit[0]["tags"])
                 (t.add if o["action"] == "add" else t.discard)(o["tag"])
                 hit[0]["tags"] = sorted(t)
@@ -739,7 +743,7 @@ def add_title_lists(members, wrestlers, display, aliases, wd_names, tags, report
     by_key = names_index(members, wrestlers, display, aliases, wd_names)
     added, unmatched, unknown = collections.Counter(), collections.defaultdict(list), collections.defaultdict(list)
     for group, names in lists.items():
-        if group not in CRITERION_IDS:
+        if group not in CRITERION_IDS and group not in WOMENS_WORLD:
             continue
         for n in names:
             roots = by_key.get(name_key(n), set())
