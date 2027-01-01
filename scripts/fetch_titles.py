@@ -37,7 +37,7 @@ PAGES = {
     "european": ["List of WWE European Champions"],
     "nxtChamp": ["List of NXT Champions"],
     "twentyFourSeven": ["List of WWE 24/7 Champions"],
-    "tag": ["List of World Tag Team Champions (WWE)", "List of WWE Tag Team Champions", "List of WCW World Tag Team Champions",
+    "tag": ["List of World Tag Team Champions (WWE, 1971–2010)", "List of World Tag Team Champions (WWE)", "List of WWE Tag Team Champions", "List of WCW World Tag Team Champions",
             "List of ECW World Tag Team Champions", "List of NXT Tag Team Champions", "List of TNA World Tag Team Champions",
             "List of AEW World Tag Team Champions", "List of WWE Women's Tag Team Champions"],
     "womens": ["List of WWE Women's Champions (1956–2010)", "List of WWE Women's Champions", "List of WWE Divas Champions",
